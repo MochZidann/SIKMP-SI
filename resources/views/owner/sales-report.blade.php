@@ -182,7 +182,7 @@
                     <tr class="hover:bg-emerald-50/50 transition-colors">
                         <td class="px-6 py-3.5 text-gray-400 text-xs">{{ $sales->firstItem() + $idx }}</td>
                         <td class="px-6 py-3.5 whitespace-nowrap text-gray-600">
-                            {{ \Carbon\Carbon::createFromTimestampMs($sale->createdAtEpochMs)->format('d/m/Y H:i') }}
+                            {{ $sale->created_at ? $sale->created_at->format('d/m/Y H:i') : '-' }}
                         </td>
                         <td class="px-6 py-3.5 whitespace-nowrap">
                             <span class="font-mono text-xs bg-gray-100 rounded-lg px-2 py-1 text-gray-700">{{ Str::limit($sale->transactionId, 20) }}</span>
@@ -212,8 +212,20 @@
         </div>
 
         @if($sales->hasPages())
-        <div class="px-6 py-4 border-t border-gray-100 bg-gray-50/50">
-            {{ $sales->links() }}
+        <div class="border-t border-gray-100 bg-gray-50/50">
+            <div class="flex flex-col items-center justify-center gap-4 px-4 py-4 sm:px-6">
+                <div>
+                    <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
+                        {{ $sales->links() }}
+                    </nav>
+                </div>
+
+                <div class="text-sm text-gray-500">
+                    Showing <span class="font-medium">{{ $sales->firstItem() }}</span>
+                    to <span class="font-medium">{{ $sales->lastItem() }}</span>
+                    of <span class="font-medium">{{ $sales->total() }}</span> results
+                </div>
+            </div>
         </div>
         @endif
     </div>

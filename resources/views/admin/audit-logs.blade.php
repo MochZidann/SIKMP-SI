@@ -118,7 +118,7 @@
                     @forelse($logs as $log)
                         <tr class="hover:bg-gray-50/50 transition">
                             <td class="px-6 py-4 whitespace-nowrap text-xs text-gray-500">
-                                {{ date('d M Y, H:i:s', $log->createdAtEpochMs / 1000) }}
+                                {{ $log->created_at ? $log->created_at->format('d M Y, H:i:s') : '-' }}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="flex items-center gap-2">
@@ -168,8 +168,20 @@
 
         {{-- Pagination --}}
         @if($logs->hasPages())
-            <div class="border-t border-gray-100 px-6 py-4">
-                {{ $logs->links() }}
+            <div class="border-t border-gray-100">
+                <div class="flex flex-col items-center justify-center gap-4 px-4 py-4 sm:px-6">
+                    <div>
+                        <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
+                            {{ $logs->links() }}
+                        </nav>
+                    </div>
+
+                    <div class="text-sm text-gray-500">
+                        Showing <span class="font-medium">{{ $logs->firstItem() }}</span>
+                        to <span class="font-medium">{{ $logs->lastItem() }}</span>
+                        of <span class="font-medium">{{ $logs->total() }}</span> results
+                    </div>
+                </div>
             </div>
         @endif
     </div>

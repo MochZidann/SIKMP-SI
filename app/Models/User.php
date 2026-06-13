@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Models\Traits\HasEpochCreatedAt;
 
 class User extends Authenticatable
 {
     use Notifiable;
+    use HasEpochCreatedAt;
 
     // Menghubungkan ke tabel 'users' (huruf kecil) di database
     protected $table = 'users';

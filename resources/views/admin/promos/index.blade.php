@@ -8,14 +8,30 @@
     showCreate: false,
     showEdit: false,
     showDelete: false,
-    editPromo: { id: '', code: '', name: '', description: '', discountPercent: '', validUntil: '', isActive: true },
+    createPromoType: 'transaksi',
+    createPromoMinPurchase: '',
+    createPromoProductId: '',
+    editPromoType: 'transaksi',
+    editPromo: { id: '', type: 'transaksi', product_id: '', min_purchase: '', code: '', name: '', description: '', discountPercent: '', validUntil: '', isActive: true },
     deletePromo: { id: '', name: '', code: '' },
     async openEdit(id) {
         try {
             const res = await fetch(`/admin/promos/${id}/edit`);
             if (res.ok) {
                 const data = await res.json();
-                this.editPromo = data;
+                this.editPromo = {
+                    id: data.id,
+                    type: data.type || 'transaksi',
+                    product_id: data.product_id ?? '',
+                    min_purchase: data.min_purchase ?? '',
+                    code: data.code,
+                    name: data.name,
+                    description: data.description,
+                    discountPercent: data.discountPercent,
+                    validUntil: '',
+                    isActive: !!data.isActive,
+                };
+                this.editPromoType = data.type || 'transaksi';
                 // Format validUntilEpochMs to YYYY-MM-DD for date input
                 if (data.validUntilEpochMs) {
                     const dateObj = new Date(data.validUntilEpochMs);
@@ -26,7 +42,6 @@
                 } else {
                     this.editPromo.validUntil = '';
                 }
-                this.editPromo.isActive = !!data.isActive;
                 this.showEdit = true;
             } else {
                 alert('Gagal mengambil data promo.');
@@ -106,6 +121,14 @@
 
                     <h4 class="mt-4 font-bold text-lg text-gray-900">{{ $promo->name }}</h4>
                     <p class="mt-2 text-sm text-gray-500 min-h-[40px]">{{ $promo->description ?? 'Tidak ada deskripsi.' }}</p>
+                    <div class="mt-3 flex flex-wrap gap-2 text-xs text-gray-500">
+                        <span class="rounded-full bg-gray-100 px-2 py-1">Tipe: {{ $promo->type === 'produk' ? 'Produk' : 'Transaksi' }}</span>
+                        @if($promo->type === 'transaksi')
+                            <span class="rounded-full bg-gray-100 px-2 py-1">Minimum pembelian: {{ number_format($promo->min_purchase ?? 0, 0, ',', '.') }}</span>
+                        @elseif($promo->type === 'produk' && $promo->product)
+                            <span class="rounded-full bg-gray-100 px-2 py-1">Produk: {{ $promo->product->name }}</span>
+                        @endif
+                    </div>
 
                     <div class="mt-4 border-t border-gray-100 pt-4 flex items-center justify-between">
                         <div>
@@ -197,6 +220,34 @@
                                class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">
                     </div>
                 </div>
+                <div class="space-y-3">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500">Tipe Promo</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="flex items-center gap-3 rounded-2xl border border-gray-200 px-4 py-3 text-sm cursor-pointer transition hover:border-red-500">
+                            <input type="radio" name="type" value="transaksi" x-model="createPromoType" class="h-4 w-4 text-red-600 border-gray-300 focus:ring-red-500" checked>
+                            <span>Transaksi</span>
+                        </label>
+                        <label class="flex items-center gap-3 rounded-2xl border border-gray-200 px-4 py-3 text-sm cursor-pointer transition hover:border-red-500">
+                            <input type="radio" name="type" value="produk" x-model="createPromoType" class="h-4 w-4 text-red-600 border-gray-300 focus:ring-red-500">
+                            <span>Produk</span>
+                        </label>
+                    </div>
+                </div>
+                <div x-show="createPromoType === 'transaksi'" x-cloak>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Minimum Pembelian</label>
+                    <input type="number" name="min_purchase" min="0" placeholder="0"
+                           class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">
+                </div>
+                <div x-show="createPromoType === 'produk'" x-cloak>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Pilih Produk</label>
+                    <select name="product_id" x-model="createPromoProductId"
+                            class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">
+                        <option value="">Pilih produk</option>
+                        @foreach($products as $product)
+                            <option value="{{ $product->id }}">{{ $product->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <div class="flex items-center gap-2 pt-2">
                     <input type="checkbox" name="isActive" id="isActiveCreate" checked value="1"
                            class="rounded text-red-600 focus:ring-red-500 h-4 w-4 border-gray-300">
@@ -224,33 +275,61 @@
                 @method('PUT')
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Kode Promo</label>
-                    <input type="text" name="code" required :value="editPromo.code" @input="editPromo.code = $event.target.value"
+                    <input type="text" name="code" required x-model="editPromo.code"
                            class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm uppercase focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Nama Promo</label>
-                    <input type="text" name="name" required :value="editPromo.name" @input="editPromo.name = $event.target.value"
+                    <input type="text" name="name" required x-model="editPromo.name"
                            class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Deskripsi</label>
-                    <textarea name="description" rows="2" :value="editPromo.description" @input="editPromo.description = $event.target.value"
+                    <textarea name="description" rows="2" x-model="editPromo.description"
                               class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20"></textarea>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Diskon (%)</label>
-                        <input type="number" name="discountPercent" required min="1" max="100" :value="editPromo.discountPercent" @input="editPromo.discountPercent = $event.target.value"
+                        <input type="number" name="discountPercent" required min="1" max="100" x-model="editPromo.discountPercent"
                                class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Berlaku Hingga</label>
-                        <input type="date" name="validUntil" required :value="editPromo.validUntil" @input="editPromo.validUntil = $event.target.value"
+                        <input type="date" name="validUntil" required x-model="editPromo.validUntil"
                                class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">
                     </div>
                 </div>
+                <div class="space-y-3">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500">Tipe Promo</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="flex items-center gap-3 rounded-2xl border border-gray-200 px-4 py-3 text-sm cursor-pointer transition hover:border-red-500">
+                            <input type="radio" name="type" value="transaksi" x-model="editPromoType" class="h-4 w-4 text-red-600 border-gray-300 focus:ring-red-500">
+                            <span>Transaksi</span>
+                        </label>
+                        <label class="flex items-center gap-3 rounded-2xl border border-gray-200 px-4 py-3 text-sm cursor-pointer transition hover:border-red-500">
+                            <input type="radio" name="type" value="produk" x-model="editPromoType" class="h-4 w-4 text-red-600 border-gray-300 focus:ring-red-500">
+                            <span>Produk</span>
+                        </label>
+                    </div>
+                </div>
+                <div x-show="editPromoType === 'transaksi'" x-cloak>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Minimum Pembelian</label>
+                    <input type="number" name="min_purchase" min="0" x-model="editPromo.min_purchase"
+                           class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">
+                </div>
+                <div x-show="editPromoType === 'produk'" x-cloak>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Pilih Produk</label>
+                    <select name="product_id" x-model="editPromo.product_id"
+                            class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">
+                        <option value="">Pilih produk</option>
+                        @foreach($products as $product)
+                            <option value="{{ $product->id }}">{{ $product->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <div class="flex items-center gap-2 pt-2">
-                    <input type="checkbox" name="isActive" id="isActiveEdit" value="1" :checked="editPromo.isActive" @change="editPromo.isActive = $event.target.checked"
+                    <input type="checkbox" name="isActive" id="isActiveEdit" value="1" x-model="editPromo.isActive"
                            class="rounded text-red-600 focus:ring-red-500 h-4 w-4 border-gray-300">
                     <label for="isActiveEdit" class="text-sm font-medium text-gray-700">Promo Aktif</label>
                 </div>

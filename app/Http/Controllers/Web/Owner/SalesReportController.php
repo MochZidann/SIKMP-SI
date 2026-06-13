@@ -83,9 +83,15 @@ class SalesReportController extends Controller
         $filterLabel = $this->filterLabel($request);
 
         return view('owner.sales-report', compact(
-            'revenue', 'txCount', 'itemsSold', 'avgBasket',
-            'sales', 'filter', 'filterLabel',
-            'startMs', 'endMs'
+            'revenue',
+            'txCount',
+            'itemsSold',
+            'avgBasket',
+            'sales',
+            'filter',
+            'filterLabel',
+            'startMs',
+            'endMs'
         ));
     }
 
@@ -97,8 +103,8 @@ class SalesReportController extends Controller
         [$startMs, $endMs] = $this->resolveRange($request);
 
         // Calculate number of days in range
-        $startDate = Carbon::createFromTimestampMs($startMs)->startOfDay();
-        $endDate   = Carbon::createFromTimestampMs($endMs)->startOfDay();
+        $startDate = Carbon::createFromTimestampMs($startMs)->timezone('Asia/Jakarta')->startOfDay();
+        $endDate   = Carbon::createFromTimestampMs($endMs)->timezone('Asia/Jakarta')->startOfDay();
         $days      = $startDate->diffInDays($endDate);
         $days      = max($days, 1);
 
@@ -196,8 +202,13 @@ class SalesReportController extends Controller
         $filterLabel = $this->filterLabel($request);
 
         $pdf = Pdf::loadView('pdf.owner-sales-report', compact(
-            'revenue', 'txCount', 'itemsSold', 'avgBasket',
-            'sales', 'settings', 'filterLabel'
+            'revenue',
+            'txCount',
+            'itemsSold',
+            'avgBasket',
+            'sales',
+            'settings',
+            'filterLabel'
         ))->setPaper('a4', 'portrait');
 
         return $pdf->download('laporan-penjualan-' . now()->format('Y-m-d') . '.pdf');

@@ -165,7 +165,7 @@
                         @forelse($latestSales as $sale)
                         <tr class="hover:bg-emerald-50/50 transition-colors">
                             <td class="px-6 py-3.5 whitespace-nowrap text-gray-600">
-                                {{ \Carbon\Carbon::createFromTimestampMs($sale->createdAtEpochMs)->format('d/m H:i') }}
+                                {{ $sale->created_at ? $sale->created_at->format('d/m H:i') : '-' }}
                             </td>
                             <td class="px-6 py-3.5 whitespace-nowrap">
                                 <span class="font-mono text-xs bg-gray-100 rounded-lg px-2 py-1 text-gray-700">{{ Str::limit($sale->transactionId, 16) }}</span>

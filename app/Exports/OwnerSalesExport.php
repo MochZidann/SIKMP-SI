@@ -35,7 +35,7 @@ class OwnerSalesExport implements FromCollection, WithHeadings, WithMapping, Wit
 
         return [
             $sale->transactionId,
-            Carbon::createFromTimestampMs($sale->createdAtEpochMs)->format('d/m/Y H:i'),
+            $sale->created_at ? $sale->created_at->format('d/m/Y H:i') : '-',
             $sale->cashier->name ?? '-',
             $itemCount,
             $sale->paymentMethod,

@@ -15,6 +15,7 @@ use App\Http\Controllers\Web\AuthController;
 // ── Auth ────────────────────────────────────────────────────────────────
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+Route::post('/login/forgot-password', [AuthController::class, 'requestPasswordReset'])->name('login.forgot-password');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Redirect root to login or dashboard
@@ -91,12 +92,20 @@ Route::prefix('gudang')->middleware('role:ADMIN_GUDANG')->name('gudang.')->group
 
     // Shared modules (Members & Promos — reused from Admin logic)
     Route::resource('members', \App\Http\Controllers\Web\Admin\MemberController::class)->except(['show'])->names([
-        'index' => 'members.index', 'create' => 'members.create', 'store' => 'members.store',
-        'edit' => 'members.edit', 'update' => 'members.update', 'destroy' => 'members.destroy',
+        'index' => 'members.index',
+        'create' => 'members.create',
+        'store' => 'members.store',
+        'edit' => 'members.edit',
+        'update' => 'members.update',
+        'destroy' => 'members.destroy',
     ]);
     Route::resource('promos', \App\Http\Controllers\Web\Admin\PromoController::class)->except(['show'])->names([
-        'index' => 'promos.index', 'create' => 'promos.create', 'store' => 'promos.store',
-        'edit' => 'promos.edit', 'update' => 'promos.update', 'destroy' => 'promos.destroy',
+        'index' => 'promos.index',
+        'create' => 'promos.create',
+        'store' => 'promos.store',
+        'edit' => 'promos.edit',
+        'update' => 'promos.update',
+        'destroy' => 'promos.destroy',
     ]);
 });
 

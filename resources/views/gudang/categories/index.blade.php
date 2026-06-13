@@ -76,7 +76,21 @@
     </div>
 
     @if($categories->hasPages())
-        <div class="mt-4">{{ $categories->links() }}</div>
+        <div class="mt-4">
+            <div class="flex flex-col items-center justify-center gap-4 px-4 py-4 sm:px-6">
+                <div>
+                    <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
+                        {{ $categories->links() }}
+                    </nav>
+                </div>
+
+                <div class="text-sm text-gray-500">
+                    Showing <span class="font-medium">{{ $categories->firstItem() }}</span>
+                    to <span class="font-medium">{{ $categories->lastItem() }}</span>
+                    of <span class="font-medium">{{ $categories->total() }}</span> results
+                </div>
+            </div>
+        </div>
     @endif
 
     {{-- Create/Edit Modal --}}

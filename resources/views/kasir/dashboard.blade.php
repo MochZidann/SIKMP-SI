@@ -163,7 +163,7 @@
                             </td>
                             <td class="px-6 py-3 text-right text-sm font-semibold text-gray-900">Rp {{ number_format($sale->total, 0, ',', '.') }}</td>
                             <td class="px-6 py-3 text-right text-sm text-gray-500">
-                                {{ \Carbon\Carbon::createFromTimestampMs($sale->createdAtEpochMs)->format('H:i') }}
+                                {{ $sale->created_at ? $sale->created_at->format('H:i') : '-' }}
                             </td>
                         </tr>
                         @endforeach

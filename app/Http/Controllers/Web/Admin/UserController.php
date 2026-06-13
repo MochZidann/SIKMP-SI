@@ -93,6 +93,7 @@ class UserController extends Controller
             $salt = PasswordHasher::generateSalt();
             $data['passwordHash'] = PasswordHasher::hash($request->password, $salt);
             $data['salt']         = $salt;
+            $data['needsPasswordReset'] = false;
         }
 
         $user->update($data);
@@ -134,7 +135,7 @@ class UserController extends Controller
         $authUser = session('auth_user');
         AuditLog::log($authUser['id'], 'RESET_PASSWORD', 'user', $user->id, "Reset password user: {$user->name}");
 
-        return redirect()->route('admin.users.index')->with('success', "Password \"{$user->name}\" berhasil direset ke '123456'.");
+        return redirect()->back(fallback: route('admin.users.index'))->with('success', "Password \"{$user->name}\" berhasil direset ke '123456'.");
     }
 
     public function toggleActive(User $user)

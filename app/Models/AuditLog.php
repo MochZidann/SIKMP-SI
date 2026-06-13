@@ -4,17 +4,37 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Carbon\Carbon;
 
 class AuditLog extends Model
 {
     protected $table = 'audit_logs';
     protected $fillable = [
-        'userId', 'action', 'entity', 'entityId', 'detail', 'isSynced', 'createdAtEpochMs'
+        'userId',
+        'action',
+        'entity',
+        'entityId',
+        'detail',
+        'isSynced',
+        'createdAtEpochMs'
     ];
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'userId');
+    }
+
+    /**
+     * Provide a Carbon instance for the audit log timestamp.
+     * Allows views to simply use `$log->created_at` safely.
+     */
+    public function getCreatedAtAttribute()
+    {
+        if (empty($this->createdAtEpochMs)) {
+            return null;
+        }
+
+        return Carbon::createFromTimestampMs($this->createdAtEpochMs)->timezone('Asia/Jakarta');
     }
 
     /**

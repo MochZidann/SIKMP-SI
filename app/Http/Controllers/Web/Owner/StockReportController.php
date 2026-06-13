@@ -87,10 +87,15 @@ class StockReportController extends Controller
         $filterLabel = $this->filterLabel($request);
 
         return view('owner.stock-report', compact(
-            'totalIn', 'totalOut', 'netDelta',
-            'mutations', 'categories',
-            'filter', 'filterLabel',
-            'startMs', 'endMs'
+            'totalIn',
+            'totalOut',
+            'netDelta',
+            'mutations',
+            'categories',
+            'filter',
+            'filterLabel',
+            'startMs',
+            'endMs'
         ));
     }
 
@@ -101,8 +106,8 @@ class StockReportController extends Controller
     {
         [$startMs, $endMs] = $this->resolveRange($request);
 
-        $startDate = Carbon::createFromTimestampMs($startMs)->startOfDay();
-        $endDate   = Carbon::createFromTimestampMs($endMs)->startOfDay();
+        $startDate = Carbon::createFromTimestampMs($startMs)->timezone('Asia/Jakarta')->startOfDay();
+        $endDate   = Carbon::createFromTimestampMs($endMs)->timezone('Asia/Jakarta')->startOfDay();
         $days      = max($startDate->diffInDays($endDate), 1);
 
         $category = $request->get('category');
@@ -186,8 +191,12 @@ class StockReportController extends Controller
         $filterLabel = $this->filterLabel($request);
 
         $pdf = Pdf::loadView('pdf.owner-stock-report', compact(
-            'totalIn', 'totalOut', 'netDelta',
-            'mutations', 'settings', 'filterLabel'
+            'totalIn',
+            'totalOut',
+            'netDelta',
+            'mutations',
+            'settings',
+            'filterLabel'
         ))->setPaper('a4', 'portrait');
 
         return $pdf->download('laporan-stok-' . now()->format('Y-m-d') . '.pdf');

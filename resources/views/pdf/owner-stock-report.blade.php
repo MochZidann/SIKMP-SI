@@ -88,7 +88,7 @@
                 @endphp
                 <tr>
                     <td>{{ $idx + 1 }}</td>
-                    <td>{{ \Carbon\Carbon::createFromTimestampMs($m->createdAtEpochMs)->format('d/m/Y H:i') }}</td>
+                    <td>{{ $m->created_at ? $m->created_at->format('d/m/Y H:i') : '-' }}</td>
                     <td>{{ $m->product->name ?? '-' }}</td>
                     <td>{{ $m->product->category ?? '-' }}</td>
                     <td class="text-center"><span class="badge {{ $badgeClass }}">{{ $m->type }}</span></td>

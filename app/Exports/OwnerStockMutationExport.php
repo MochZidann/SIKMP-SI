@@ -35,7 +35,7 @@ class OwnerStockMutationExport implements FromCollection, WithHeadings, WithMapp
         $isOut = in_array($m->type, ['OUT', 'SALE']) || $m->quantityDelta < 0;
 
         return [
-            Carbon::createFromTimestampMs($m->createdAtEpochMs)->format('d/m/Y H:i'),
+            $m->created_at ? $m->created_at->format('d/m/Y H:i') : '-',
             $m->product->name ?? '-',
             $m->product->category ?? '-',
             $m->type,

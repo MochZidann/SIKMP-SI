@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\Product;
 use App\Models\Promo;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -16,11 +17,12 @@ class PromoController extends Controller
         $active = $request->input('active');
 
         $promos = Promo::query()
+            ->with('product')
             ->when($search, function ($q) use ($search) {
                 $q->where(function ($qq) use ($search) {
                     $qq->where('code', 'like', "%{$search}%")
-                       ->orWhere('name', 'like', "%{$search}%")
-                       ->orWhere('description', 'like', "%{$search}%");
+                        ->orWhere('name', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
                 });
             })
             ->when($active !== null && $active !== '', function ($q) use ($active) {
@@ -30,12 +32,14 @@ class PromoController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('admin.promos.index', compact('promos', 'search', 'active'));
+        $products = Product::orderBy('name', 'asc')->get();
+
+        return view('admin.promos.index', compact('promos', 'search', 'active', 'products'));
     }
 
     public function create()
     {
-        return view('admin.promos.index');
+        return redirect()->route('admin.promos.index');
     }
 
     public function store(Request $request)
@@ -46,6 +50,9 @@ class PromoController extends Controller
             'description'     => 'nullable|string|max:500',
             'discountPercent' => 'required|numeric|min:1|max:100',
             'validUntil'      => 'required|date',
+            'type'            => 'required|in:transaksi,produk',
+            'min_purchase'    => 'required_if:type,transaksi|nullable|integer|min:0',
+            'product_id'      => 'required_if:type,produk|nullable|exists:products,id',
         ]);
 
         $validUntilEpochMs = Carbon::parse($request->validUntil)->endOfDay()->getTimestampMs();
@@ -56,6 +63,9 @@ class PromoController extends Controller
             'description'       => $request->description,
             'discountPercent'   => $request->discountPercent,
             'validUntilEpochMs' => $validUntilEpochMs,
+            'type'              => $request->type,
+            'min_purchase'      => $request->type === 'transaksi' ? (int) $request->min_purchase : null,
+            'product_id'        => $request->type === 'produk' ? $request->product_id : null,
             'isActive'          => $request->boolean('isActive', true),
             'isSynced'          => false,
         ]);
@@ -79,6 +89,9 @@ class PromoController extends Controller
             'description'     => 'nullable|string|max:500',
             'discountPercent' => 'required|numeric|min:1|max:100',
             'validUntil'      => 'required|date',
+            'type'            => 'required|in:transaksi,produk',
+            'min_purchase'    => 'required_if:type,transaksi|nullable|integer|min:0',
+            'product_id'      => 'required_if:type,produk|nullable|exists:products,id',
         ]);
 
         $validUntilEpochMs = Carbon::parse($request->validUntil)->endOfDay()->getTimestampMs();
@@ -89,6 +102,9 @@ class PromoController extends Controller
             'description'       => $request->description,
             'discountPercent'   => $request->discountPercent,
             'validUntilEpochMs' => $validUntilEpochMs,
+            'type'              => $request->type,
+            'min_purchase'      => $request->type === 'transaksi' ? (int) $request->min_purchase : null,
+            'product_id'        => $request->type === 'produk' ? $request->product_id : null,
             'isActive'          => $request->boolean('isActive', true),
         ]);
 
@@ -101,7 +117,7 @@ class PromoController extends Controller
     public function destroy(Promo $promo)
     {
         $promoName = $promo->name;
-        $promo->delete();
+        Promo::destroy($promo->id);
 
         $authUser = session('auth_user');
         AuditLog::log($authUser['id'], 'DELETE', 'promo', $promo->id, "Menghapus promo: {$promoName}");

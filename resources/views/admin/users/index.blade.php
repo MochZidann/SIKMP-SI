@@ -148,7 +148,7 @@
                             @endif
                         </td>
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">
-                            {{ \Carbon\Carbon::createFromTimestampMs($user->createdAtEpochMs)->format('d/m/Y') }}
+                            {{ $user->created_at ? $user->created_at->format('d/m/Y') : '-' }}
                         </td>
                         <td class="px-6 py-4">
                             <div class="flex items-center justify-end gap-1">
@@ -181,8 +181,20 @@
             </table>
         </div>
         @if($users->hasPages())
-        <div class="border-t border-gray-100 px-6 py-4">
-            {{ $users->links() }}
+        <div class="border-t border-gray-100">
+            <div class="flex flex-col items-center justify-center gap-4 px-4 py-4 sm:px-6">
+                <div>
+                    <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
+                        {{ $users->links() }}
+                    </nav>
+                </div>
+
+                <div class="text-sm text-gray-500">
+                    Showing <span class="font-medium">{{ $users->firstItem() }}</span>
+                    to <span class="font-medium">{{ $users->lastItem() }}</span>
+                    of <span class="font-medium">{{ $users->total() }}</span> results
+                </div>
+            </div>
         </div>
         @endif
     </div>
@@ -306,23 +318,6 @@
     </div>
 
     {{-- RESET PASSWORD MODAL --}}
-    <div x-show="showReset" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4" x-transition>
-        <div class="fixed inset-0 bg-black/40 backdrop-blur-sm" @click="showReset = false"></div>
-        <div class="relative w-full max-w-sm rounded-2xl bg-white shadow-2xl p-6 text-center" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100">
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 animate-pulse">
-                <svg class="h-7 w-7 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
-            </div>
-            <h3 class="mt-4 text-lg font-semibold text-gray-900">Persetujuan Reset Password</h3>
-            <p class="mt-2 text-sm text-gray-500">Apakah Anda ingin menyetujui permintaan reset password untuk <strong x-text="resetUser.name" class="text-gray-900"></strong>? Password akan diatur ulang ke default: <code class="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-mono font-bold text-amber-700">123456</code></p>
-            <div class="mt-6 flex items-center justify-center gap-3">
-                <button @click="showReset = false" class="rounded-xl px-5 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-100 transition">Batal</button>
-                <form method="POST" :action="`/admin/users/${resetUser.id}/reset-password`">
-                    @csrf
-                    <button type="submit" class="rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-amber-600 transition">Ya, Setujui & Reset</button>
-                </form>
-            </div>
-        </div>
-    </div>
 </div>
 
 @if($errors->any())

@@ -71,7 +71,7 @@
                 @forelse($sales as $idx => $sale)
                 <tr>
                     <td>{{ $idx + 1 }}</td>
-                    <td>{{ \Carbon\Carbon::createFromTimestampMs($sale->createdAtEpochMs)->format('d/m/Y H:i') }}</td>
+                    <td>{{ $sale->created_at ? $sale->created_at->format('d/m/Y H:i') : '-' }}</td>
                     <td>{{ $sale->transactionId }}</td>
                     <td>{{ $sale->cashier->name ?? '-' }}</td>
                     <td>{{ $sale->paymentMethod }}</td>

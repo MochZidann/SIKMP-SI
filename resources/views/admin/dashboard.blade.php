@@ -135,7 +135,7 @@
                     @forelse($recentLogs ?? [] as $log)
                     <tr class="hover:bg-gray-50/50 transition-colors">
                         <td class="px-6 py-3.5 text-sm text-gray-500 whitespace-nowrap">
-                            {{ \Carbon\Carbon::createFromTimestampMs($log->createdAtEpochMs ?? 0)->format('d/m/Y H:i') }}
+                            {{ $log->created_at ? $log->created_at->format('d/m/Y H:i') : '-' }}
                         </td>
                         <td class="px-6 py-3.5">
                             <div class="flex items-center gap-2">

@@ -106,7 +106,19 @@
     {{-- Pagination --}}
     @if($products->hasPages())
         <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-            {{ $products->links() }}
+            <div class="flex flex-col items-center justify-center gap-4 px-4 py-4 sm:px-6">
+                <div>
+                    <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
+                        {{ $products->links() }}
+                    </nav>
+                </div>
+
+                <div class="text-sm text-gray-500">
+                    Showing <span class="font-medium">{{ $products->firstItem() }}</span>
+                    to <span class="font-medium">{{ $products->lastItem() }}</span>
+                    of <span class="font-medium">{{ $products->total() }}</span> results
+                </div>
+            </div>
         </div>
     @endif
 

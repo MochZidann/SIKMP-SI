@@ -32,7 +32,7 @@ class OwnerSummaryExport implements FromCollection, WithHeadings, WithMapping, W
     public function map($sale): array
     {
         return [
-            Carbon::createFromTimestampMs($sale->createdAtEpochMs)->format('d/m/Y H:i'),
+            $sale->created_at ? $sale->created_at->format('d/m/Y H:i') : '-',
             $sale->transactionId,
             $sale->cashier->name ?? '-',
             $sale->total,

@@ -32,7 +32,11 @@ class AuthController extends Controller
         }
 
         if (!PasswordHasher::verify($request->password, $user->salt, $user->passwordHash)) {
-            return back()->with('error', 'Username atau password salah.')->withInput();
+            return back()->with([
+                'error' => 'Username atau password salah.',
+                'show_forgot_password' => true,
+                'forgot_password_username' => $user->username,
+            ])->withInput();
         }
 
         if ($user->needsPasswordReset) {
@@ -52,6 +56,33 @@ class AuthController extends Controller
         AuditLog::log($user->id, 'LOGIN', 'session', null, 'Web Dashboard Login');
 
         return $this->redirectToDashboard($user->role);
+    }
+
+    public function requestPasswordReset(Request $request)
+    {
+        $request->validate([
+            'username' => 'required|string',
+        ]);
+
+        $user = User::where('username', $request->username)->first();
+
+        if (!$user || !$user->isActive) {
+            $message = 'Username tidak ditemukan atau tidak aktif.';
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 404);
+            }
+            return redirect()->route('login')->with('error', $message);
+        }
+
+        $user->update(['needsPasswordReset' => true]);
+
+        AuditLog::log($user->id, 'REQUEST_PASSWORD_RESET', 'user', $user->id, 'Permintaan reset password dari halaman login');
+
+        $message = 'Permintaan reset password berhasil dikirimkan. Admin dapat mengelolanya di halaman pengguna.';
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message], 200);
+        }
+        return redirect()->route('login')->with('success', $message);
     }
 
     public function logout(Request $request)

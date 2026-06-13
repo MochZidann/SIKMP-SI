@@ -24,8 +24,8 @@ class AuditLogExport implements FromCollection, WithHeadings, WithMapping, WithS
             ->when($this->search, function ($q) {
                 $q->where(function ($qq) {
                     $qq->where('action', 'like', "%{$this->search}%")
-                       ->orWhere('entity', 'like', "%{$this->search}%")
-                       ->orWhere('detail', 'like', "%{$this->search}%");
+                        ->orWhere('entity', 'like', "%{$this->search}%")
+                        ->orWhere('detail', 'like', "%{$this->search}%");
                 });
             })
             ->when($this->fromMs, fn($q) => $q->where('createdAtEpochMs', '>=', $this->fromMs))
@@ -42,7 +42,7 @@ class AuditLogExport implements FromCollection, WithHeadings, WithMapping, WithS
     public function map($log): array
     {
         return [
-            Carbon::createFromTimestampMs($log->createdAtEpochMs)->format('d/m/Y H:i:s'),
+            $log->created_at ? $log->created_at->format('d/m/Y H:i:s') : '-',
             $log->user->name ?? 'System',
             $log->action,
             $log->entity,

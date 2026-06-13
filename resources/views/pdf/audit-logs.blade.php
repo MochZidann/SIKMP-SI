@@ -37,7 +37,7 @@
             @foreach($logs as $i => $log)
             <tr>
                 <td>{{ $i + 1 }}</td>
-                <td>{{ \Carbon\Carbon::createFromTimestampMs($log->createdAtEpochMs)->format('d/m/Y H:i:s') }}</td>
+                <td>{{ $log->created_at ? $log->created_at->format('d/m/Y H:i:s') : '-' }}</td>
                 <td>{{ $log->user->name ?? 'System' }}</td>
                 <td>{{ $log->action }}</td>
                 <td>{{ $log->entity }}</td>

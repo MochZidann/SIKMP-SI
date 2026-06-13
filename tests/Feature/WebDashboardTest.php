@@ -155,8 +155,9 @@ class WebDashboardTest extends TestCase
             'createdAtEpochMs' => (int)(microtime(true) * 1000),
         ]);
 
-        $response = $this->post("/admin/users/{$targetUser->id}/reset-password");
-        $response->assertRedirect('/admin/users');
+        $response = $this->from('/admin/users?tab=reset_requests')
+            ->post("/admin/users/{$targetUser->id}/reset-password");
+        $response->assertRedirect('/admin/users?tab=reset_requests');
 
         $targetUser->refresh();
         $this->assertFalse((bool)$targetUser->needsPasswordReset);

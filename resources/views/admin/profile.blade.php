@@ -44,27 +44,6 @@
                     </div>
                 </div>
 
-                <div class="border-t border-gray-100 pt-4 mt-6">
-                    <h4 class="text-sm font-bold text-gray-900 mb-3">Parameter Transaksi</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Pajak (%)</label>
-                            <input type="number" step="0.01" name="taxPercent" value="{{ old('taxPercent', $setting->taxPercent) }}" required
-                                   class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Diskon Global (%)</label>
-                            <input type="number" step="0.01" name="discountPercent" value="{{ old('discountPercent', $setting->discountPercent) }}" required
-                                   class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Parameter SHU (Rp)</label>
-                            <input type="number" name="shuParameter" value="{{ old('shuParameter', $setting->shuParameter) }}" required
-                                   class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">
-                        </div>
-                    </div>
-                </div>
-
                 <div class="border-t border-gray-100 pt-4 mt-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <h4 class="text-sm font-bold text-gray-900">Lokasi Koperasi (GPS)</h4>
