@@ -50,12 +50,13 @@ class ProfileController extends Controller
         $setting->update([
             'koperasiName'    => $request->koperasiName,
             'koperasiAddress' => $request->koperasiAddress,
-            'koperasiPhone'   => $request->koperasiPhone,
+            'koperasiPhone'   => $request->koperasiPhone ?? '',
             'taxPercent'      => $request->taxPercent,
             'discountPercent' => $request->discountPercent,
             'shuParameter'    => $request->shuParameter,
             'latitude'        => $request->latitude,
             'longitude'       => $request->longitude,
+            'isSynced'        => false,
             'updatedAtEpochMs' => (int)(microtime(true) * 1000),
         ]);
 

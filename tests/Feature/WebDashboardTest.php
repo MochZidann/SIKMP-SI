@@ -117,4 +117,72 @@ class WebDashboardTest extends TestCase
         $response = $this->get('/admin/dashboard');
         $response->assertStatus(403);
     }
+
+    public function test_admin_can_view_users_list_and_filter_by_reset_requests(): void
+    {
+        $this->loginAsRole('ADMIN_SISTEM');
+
+        // Create a user who needs password reset
+        User::create([
+            'name' => 'Need Reset User',
+            'username' => 'need_reset',
+            'passwordHash' => 'some_hash',
+            'salt' => 'some_salt',
+            'role' => 'KASIR',
+            'isActive' => true,
+            'needsPasswordReset' => true,
+            'createdAtEpochMs' => (int)(microtime(true) * 1000),
+        ]);
+
+        $response = $this->get('/admin/users?tab=reset_requests');
+        $response->assertStatus(200);
+        $response->assertSee('Need Reset User');
+        $response->assertSee('Butuh Reset Password');
+    }
+
+    public function test_admin_can_reset_user_password(): void
+    {
+        $this->loginAsRole('ADMIN_SISTEM');
+
+        $targetUser = User::create([
+            'name' => 'Reset Target',
+            'username' => 'reset_target',
+            'passwordHash' => 'some_hash',
+            'salt' => 'some_salt',
+            'role' => 'KASIR',
+            'isActive' => true,
+            'needsPasswordReset' => true,
+            'createdAtEpochMs' => (int)(microtime(true) * 1000),
+        ]);
+
+        $response = $this->post("/admin/users/{$targetUser->id}/reset-password");
+        $response->assertRedirect('/admin/users');
+
+        $targetUser->refresh();
+        $this->assertFalse((bool)$targetUser->needsPasswordReset);
+    }
+
+    public function test_admin_can_update_profile_settings_and_handles_null_phone(): void
+    {
+        $this->loginAsRole('ADMIN_SISTEM');
+
+        $response = $this->put('/admin/profile', [
+            'koperasiName' => 'Koperasi Baru',
+            'koperasiAddress' => 'Jalan Baru No. 12',
+            'koperasiPhone' => null, // Test fallback to empty string
+            'taxPercent' => 10,
+            'discountPercent' => 5,
+            'shuParameter' => 15000,
+            'latitude' => -7.2692,
+            'longitude' => 110.4243,
+        ]);
+
+        $response->assertRedirect('/admin/profile');
+
+        $setting = Setting::first();
+        $this->assertEquals('Koperasi Baru', $setting->koperasiName);
+        $this->assertEquals('Jalan Baru No. 12', $setting->koperasiAddress);
+        $this->assertEquals('', $setting->koperasiPhone); // Should be saved as empty string
+        $this->assertFalse((bool)$setting->isSynced); // Should be set to false
+    }
 }

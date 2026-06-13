@@ -14,6 +14,7 @@ class UserController extends Controller
     {
         $search = $request->input('search');
         $role   = $request->input('role');
+        $tab    = $request->input('tab', 'all');
 
         $users = User::query()
             ->when($search, function ($q) use ($search) {
@@ -23,11 +24,14 @@ class UserController extends Controller
                 });
             })
             ->when($role, fn($q) => $q->where('role', $role))
+            ->when($tab === 'reset_requests', fn($q) => $q->where('needsPasswordReset', true))
             ->orderBy('createdAtEpochMs', 'desc')
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.users.index', compact('users', 'search', 'role'));
+        $resetRequestsCount = User::where('needsPasswordReset', true)->count();
+
+        return view('admin.users.index', compact('users', 'search', 'role', 'tab', 'resetRequestsCount'));
     }
 
     public function create()
@@ -124,6 +128,7 @@ class UserController extends Controller
             'passwordHash'       => $hash,
             'salt'               => $salt,
             'needsPasswordReset' => false,
+            'isSynced'           => false,
         ]);
 
         $authUser = session('auth_user');

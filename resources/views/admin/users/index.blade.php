@@ -62,6 +62,23 @@
         </form>
     </div>
 
+    {{-- Navigation Tabs --}}
+    <div class="flex border-b border-gray-200">
+        <a href="{{ route('admin.users.index', array_merge(request()->except(['page', 'tab']), ['tab' => 'all'])) }}"
+           class="pb-3 px-4 text-sm font-semibold border-b-2 transition-all {{ $tab !== 'reset_requests' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+            Semua Pengguna
+        </a>
+        <a href="{{ route('admin.users.index', array_merge(request()->except(['page', 'tab']), ['tab' => 'reset_requests'])) }}"
+           class="pb-3 px-4 text-sm font-semibold border-b-2 transition-all flex items-center gap-2 {{ $tab === 'reset_requests' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+            Permintaan Reset
+            @if($resetRequestsCount > 0)
+                <span class="inline-flex items-center justify-center h-5 px-2 text-xs font-bold leading-none text-white bg-red-600 rounded-full animate-pulse">
+                    {{ $resetRequestsCount }}
+                </span>
+            @endif
+        </a>
+    </div>
+
     {{-- Users Table --}}
     <div class="rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
@@ -113,6 +130,12 @@
                             </span>
                         </td>
                         <td class="px-6 py-4">
+                            @if($user->needsPasswordReset)
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 animate-pulse border border-amber-200">
+                                <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                                Butuh Reset Password
+                            </span>
+                            @else
                             <form method="POST" action="{{ route('admin.users.toggle-active', $user) }}" class="inline">
                                 @csrf
                                 <button type="submit" class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition
@@ -122,6 +145,7 @@
                                     {{ $user->isActive ? 'Aktif' : 'Nonaktif' }}
                                 </button>
                             </form>
+                            @endif
                         </td>
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">
                             {{ \Carbon\Carbon::createFromTimestampMs($user->createdAtEpochMs)->format('d/m/Y') }}
@@ -131,7 +155,9 @@
                                 <button @click="openEdit({{ $user->id }})" class="rounded-lg p-2 text-gray-400 hover:bg-blue-50 hover:text-blue-600 transition" title="Edit">
                                     <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                 </button>
-                                <button @click="openReset({{ $user->id }}, '{{ addslashes($user->name) }}')" class="rounded-lg p-2 text-gray-400 hover:bg-amber-50 hover:text-amber-600 transition" title="Reset Password">
+                                <button @click="openReset({{ $user->id }}, '{{ addslashes($user->name) }}')" 
+                                        class="rounded-lg p-2 transition {{ $user->needsPasswordReset ? 'text-amber-600 bg-amber-50 hover:bg-amber-100 animate-pulse ring-2 ring-amber-300' : 'text-gray-400 hover:bg-amber-50 hover:text-amber-600' }}" 
+                                        title="Reset Password">
                                     <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
                                 </button>
                                 @if($user->id !== session('auth_user.id'))
@@ -283,16 +309,16 @@
     <div x-show="showReset" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4" x-transition>
         <div class="fixed inset-0 bg-black/40 backdrop-blur-sm" @click="showReset = false"></div>
         <div class="relative w-full max-w-sm rounded-2xl bg-white shadow-2xl p-6 text-center" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100">
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-50">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 animate-pulse">
                 <svg class="h-7 w-7 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
             </div>
-            <h3 class="mt-4 text-lg font-semibold text-gray-900">Reset Password</h3>
-            <p class="mt-2 text-sm text-gray-500">Password <strong x-text="resetUser.name" class="text-gray-900"></strong> akan direset ke <code class="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-mono">123456</code></p>
+            <h3 class="mt-4 text-lg font-semibold text-gray-900">Persetujuan Reset Password</h3>
+            <p class="mt-2 text-sm text-gray-500">Apakah Anda ingin menyetujui permintaan reset password untuk <strong x-text="resetUser.name" class="text-gray-900"></strong>? Password akan diatur ulang ke default: <code class="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-mono font-bold text-amber-700">123456</code></p>
             <div class="mt-6 flex items-center justify-center gap-3">
                 <button @click="showReset = false" class="rounded-xl px-5 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-100 transition">Batal</button>
                 <form method="POST" :action="`/admin/users/${resetUser.id}/reset-password`">
                     @csrf
-                    <button type="submit" class="rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-amber-600 transition">Ya, Reset</button>
+                    <button type="submit" class="rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-amber-600 transition">Ya, Setujui & Reset</button>
                 </form>
             </div>
         </div>

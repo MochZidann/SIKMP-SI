@@ -10,10 +10,10 @@
 </head>
 <body class="min-h-screen bg-white font-sans antialiased flex flex-col md:flex-row">
 
-    {{-- Left Side: Branding (Hidden on mobile) --}}
-    <div class="hidden md:flex md:w-1/2 bg-[#000727] flex-col items-center justify-center p-12 text-center text-white relative">
+{{-- Left Side: Branding (Hidden on mobile) --}}
+    <div class="hidden md:flex md:w-1/2 flex-col items-center justify-center p-12 text-center text-white relative" style="background-color: #1A2875;">
         <div class="space-y-6 flex flex-col items-center select-none">
-            <img src="{{ asset('assets/images/sikmp.png') }}" class="h-56 w-56 object-contain mb-4 filter drop-shadow-xl" alt="Kop Des Kel Logo">
+            <img src="{{ asset('assets/images/sikmp_white.png') }}" class="h-56 w-56 object-contain mb-4 filter drop-shadow-xl" alt="Kop Des Kel Logo">
             <div class="space-y-2">
                 <h2 class="text-xl font-bold tracking-[0.2em] text-white/90">KOPERASI</h2>
                 <h1 class="text-4xl font-black tracking-wide">

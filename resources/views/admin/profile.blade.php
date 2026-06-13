@@ -66,9 +66,15 @@
                 </div>
 
                 <div class="border-t border-gray-100 pt-4 mt-6 space-y-4">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <h4 class="text-sm font-bold text-gray-900">Lokasi Koperasi (GPS)</h4>
-                        <span class="text-xs text-gray-400">Klik pada peta untuk memindahkan marker</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btn-current-location" class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 active:scale-95 transition">
+                                <svg class="h-3.5 w-3.5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                Gunakan Lokasi Terkini
+                            </button>
+                            <span class="text-xs text-gray-400">Klik pada peta untuk memindahkan marker</span>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
@@ -153,6 +159,7 @@
     document.addEventListener('DOMContentLoaded', function() {
         const latInput = document.getElementById('latitude');
         const lngInput = document.getElementById('longitude');
+        const addressInput = document.querySelector('input[name="koperasiAddress"]');
 
         const initialLat = parseFloat(latInput.value) || -7.2575;
         const initialLng = parseFloat(lngInput.value) || 110.4262;
@@ -160,27 +167,108 @@
         const map = L.map('map').setView([initialLat, initialLng], 14);
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors'
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
 
         let marker = L.marker([initialLat, initialLng], {
             draggable: true
         }).addTo(map);
 
+        // Function to fetch address via reverse geocoding (Nominatim OpenStreetMap)
+        async function updateAddressFromLatLng(lat, lng) {
+            if (!addressInput) return;
+            
+            // Show loading state/placeholder
+            const originalPlaceholder = addressInput.placeholder;
+            addressInput.placeholder = "Mengambil alamat dari peta...";
+            
+            try {
+                const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`, {
+                    headers: {
+                        'Accept-Language': 'id-ID,id;q=0.9,en;q=0.8'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data && data.display_name) {
+                        addressInput.value = data.display_name;
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching address:', error);
+            } finally {
+                addressInput.placeholder = originalPlaceholder;
+            }
+        }
+
         // Marker drag event
         marker.on('dragend', function(e) {
             const position = marker.getLatLng();
-            latInput.value = position.lat.toFixed(6);
-            lngInput.value = position.lng.toFixed(6);
+            const lat = position.lat.toFixed(6);
+            const lng = position.lng.toFixed(6);
+            latInput.value = lat;
+            lngInput.value = lng;
+            updateAddressFromLatLng(lat, lng);
         });
 
         // Map click event
         map.on('click', function(e) {
             const position = e.latlng;
             marker.setLatLng(position);
-            latInput.value = position.lat.toFixed(6);
-            lngInput.value = position.lng.toFixed(6);
+            const lat = position.lat.toFixed(6);
+            const lng = position.lng.toFixed(6);
+            latInput.value = lat;
+            lngInput.value = lng;
+            updateAddressFromLatLng(lat, lng);
         });
+
+        // Current Location button click event
+        const btnCurrentLoc = document.getElementById('btn-current-location');
+        if (btnCurrentLoc) {
+            btnCurrentLoc.addEventListener('click', function() {
+                if (navigator.geolocation) {
+                    btnCurrentLoc.disabled = true;
+                    const originalText = btnCurrentLoc.innerHTML;
+                    btnCurrentLoc.innerHTML = `
+                        <svg class="animate-spin h-3.5 w-3.5 text-red-500" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Mencari lokasi...
+                    `;
+                    
+                    navigator.geolocation.getCurrentPosition(function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        
+                        latInput.value = lat.toFixed(6);
+                        lngInput.value = lng.toFixed(6);
+                        
+                        const newLatLng = L.latLng(lat, lng);
+                        marker.setLatLng(newLatLng);
+                        map.setView(newLatLng, 16); // zoom closer
+                        
+                        updateAddressFromLatLng(lat, lng);
+                        
+                        // Restore button
+                        btnCurrentLoc.disabled = false;
+                        btnCurrentLoc.innerHTML = originalText;
+                    }, function(error) {
+                        console.error('Error getting geolocation:', error);
+                        alert('Gagal mendapatkan lokasi Anda. Pastikan izin lokasi telah diaktifkan di browser.');
+                        btnCurrentLoc.disabled = false;
+                        btnCurrentLoc.innerHTML = originalText;
+                    }, {
+                        enableHighAccuracy: true,
+                        timeout: 8000,
+                        maximumAge: 0
+                    });
+                } else {
+                    alert('Browser Anda tidak mendukung fitur Geolocation.');
+                }
+            });
+        }
     });
 </script>
 @endpush
