@@ -186,4 +186,42 @@ class WebDashboardTest extends TestCase
         $this->assertEquals('', $setting->koperasiPhone); // Should be saved as empty string
         $this->assertFalse((bool)$setting->isSynced); // Should be set to false
     }
+
+    public function test_kasir_can_checkout_and_generate_correct_transaction_id(): void
+    {
+        $user = $this->loginAsRole('KASIR');
+
+        $product = \App\Models\Product::create([
+            'barcode' => '88888888',
+            'name' => 'Kopi Kapal Api',
+            'category' => 'Minuman',
+            'price' => 5000,
+            'purchasePrice' => 4000,
+            'stock' => 100,
+            'minimumStock' => 5,
+            'createdAtEpochMs' => (int)(microtime(true) * 1000),
+        ]);
+
+        $response = $this->postJson('/kasir/pos/checkout', [
+            'items' => [
+                [
+                    'productId' => $product->id,
+                    'qty' => 2,
+                ]
+            ],
+            'paymentMethod' => 'TUNAI',
+            'amountPaid' => 10000,
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJsonPath('success', true);
+
+        $todayStr = \Carbon\Carbon::now('Asia/Jakarta')->format('ymd');
+        $expectedTxId = 'TRX-' . $todayStr . '-0001';
+
+        $response->assertJsonPath('data.transactionId', $expectedTxId);
+
+        $product->refresh();
+        $this->assertEquals(98, $product->stock);
+    }
 }

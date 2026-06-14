@@ -5,16 +5,15 @@
     <title>Struk Transaksi - {{ $sale->transactionId }}</title>
     <style>
         @page {
-            margin: 0;
+            margin: 8px 12px 8px 12px; /* 12px horizontal margins, 8px vertical margins */
         }
         body {
             font-family: "Courier New", Courier, monospace;
             font-size: 11px;
-            line-height: 1.4;
+            line-height: 1.3;
             color: #000;
-            padding: 15px;
-            width: 100%;
-            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
         .text-center {
             text-align: center;
@@ -26,43 +25,43 @@
             font-weight: bold;
         }
         .header {
-            margin-bottom: 8px;
+            margin-bottom: 4px;
         }
         .header img {
             display: inline-block;
         }
         .header h2 {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: bold;
-            margin: 6px 0 2px 0;
+            margin: 4px 0 2px 0;
         }
         .header p {
-            margin: 0 0 2px 0;
-            font-size: 11px;
+            margin: 0 0 1px 0;
+            font-size: 10px;
         }
         .divider {
-            border-top: 1.5px dashed #000;
-            margin: 8px 0;
+            border-top: 1.2px dashed #000;
+            margin: 6px 0;
         }
         .info-table, .items-table, .total-table {
             width: 100%;
             border-collapse: collapse;
         }
         .info-table td, .items-table td, .total-table td {
-            font-size: 11px;
+            font-size: 10.5px;
             padding: 1px 0;
             vertical-align: top;
         }
         .total-table td {
-            padding: 2px 0;
+            padding: 1px 0;
         }
         .footer {
-            margin-top: 15px;
+            margin-top: 12px;
             text-align: center;
-            font-size: 10px;
+            font-size: 9.5px;
         }
         .footer p {
-            margin: 2px 0;
+            margin: 1px 0;
         }
     </style>
 </head>

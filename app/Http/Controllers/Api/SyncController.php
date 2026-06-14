@@ -104,7 +104,31 @@ class SyncController extends Controller
             $product->stock = $data['stock'] ?? 0;
             $product->minimumStock = $data['minimumStock'] ?? 0;
             $product->expiredDateEpochMs = $data['expiredDateEpochMs'] ?? null;
-            $product->imagePath = $data['imagePath'] ?? null;
+            
+            if (!empty($data['imageBase64'])) {
+                try {
+                    $imageDecoded = base64_decode($data['imageBase64']);
+                    if ($imageDecoded !== false) {
+                        $fileName = 'products/' . uniqid() . '_' . time() . '.jpg';
+                        \Illuminate\Support\Facades\Storage::disk('public')->put($fileName, $imageDecoded);
+                        
+                        // Delete old product image if exists
+                        if ($product->imagePath) {
+                            \Illuminate\Support\Facades\Storage::disk('public')->delete($product->imagePath);
+                        }
+                        
+                        $product->imagePath = $fileName;
+                    }
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::error("Failed to decode sync image: " . $e->getMessage());
+                }
+            } else {
+                $clientImagePath = $data['imagePath'] ?? null;
+                if ($clientImagePath && !str_starts_with($clientImagePath, '/')) {
+                    $product->imagePath = $clientImagePath;
+                }
+            }
+
             $product->purchasePrice = $data['purchasePrice'] ?? 0;
             $product->createdAtEpochMs = $data['createdAtEpochMs'] ?? null;
             $product->save();

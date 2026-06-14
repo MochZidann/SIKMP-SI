@@ -65,6 +65,8 @@ class UserController extends Controller
         $authUser = session('auth_user');
         AuditLog::log($authUser['id'], 'CREATE', 'user', $user->id, "Membuat user: {$user->name} ({$user->role})");
 
+        \App\Services\FirebaseService::syncUser($user);
+
         return redirect()->route('admin.users.index')->with('success', "User \"{$user->name}\" berhasil ditambahkan.");
     }
 
@@ -101,6 +103,8 @@ class UserController extends Controller
         $authUser = session('auth_user');
         AuditLog::log($authUser['id'], 'UPDATE', 'user', $user->id, "Memperbarui user: {$user->name}");
 
+        \App\Services\FirebaseService::syncUser($user);
+
         return redirect()->route('admin.users.index')->with('success', "User \"{$user->name}\" berhasil diperbarui.");
     }
 
@@ -113,9 +117,12 @@ class UserController extends Controller
         }
 
         $userName = $user->name;
+        $username = $user->username;
         $user->delete();
 
         AuditLog::log($authUser['id'], 'DELETE', 'user', $user->id, "Menghapus user: {$userName}");
+
+        \App\Services\FirebaseService::deleteUser($username);
 
         return redirect()->route('admin.users.index')->with('success', "User \"{$userName}\" berhasil dihapus.");
     }
@@ -135,6 +142,8 @@ class UserController extends Controller
         $authUser = session('auth_user');
         AuditLog::log($authUser['id'], 'RESET_PASSWORD', 'user', $user->id, "Reset password user: {$user->name}");
 
+        \App\Services\FirebaseService::syncUser($user);
+
         return redirect()->back(fallback: route('admin.users.index'))->with('success', "Password \"{$user->name}\" berhasil direset ke '123456'.");
     }
 
@@ -150,6 +159,8 @@ class UserController extends Controller
 
         $status = $user->isActive ? 'diaktifkan' : 'dinonaktifkan';
         AuditLog::log($authUser['id'], 'TOGGLE_ACTIVE', 'user', $user->id, "User {$user->name} {$status}");
+
+        \App\Services\FirebaseService::syncUser($user);
 
         return redirect()->route('admin.users.index')->with('success', "User \"{$user->name}\" berhasil {$status}.");
     }

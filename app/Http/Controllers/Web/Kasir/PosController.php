@@ -175,8 +175,16 @@ class PosController extends Controller
                 $tax           = (int)floor($afterDiscount * $taxPercent / 100);
                 $total         = $afterDiscount + $tax;
 
-                // 5. Generate transaction ID
-                $transactionId = 'TRX-' . date('Ymd-His') . '-' . str_pad(random_int(0, 999), 3, '0', STR_PAD_LEFT);
+                // 5. Generate transaction ID (Format: TRX-YYMMDD-WXXXX based on today's web sales count)
+                // We use createdAtEpochMs (always populated) instead of created_at (null for Android-synced records)
+                // Prefix 'W' distinguishes web-created IDs from Android-created IDs to prevent collisions
+                $todayStartMs = (int)\Carbon\Carbon::today('Asia/Jakarta')->getPreciseTimestamp(3);
+                $todayEndMs   = (int)\Carbon\Carbon::tomorrow('Asia/Jakarta')->getPreciseTimestamp(3) - 1;
+                $todayCount = Sale::whereBetween('createdAtEpochMs', [$todayStartMs, $todayEndMs])
+                    ->where('transactionId', 'like', 'TRX-%-W%')
+                    ->count();
+                $sequence = $todayCount + 1;
+                $transactionId = 'TRX-' . \Carbon\Carbon::now('Asia/Jakarta')->format('ymd') . '-W' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
 
                 // 6. Create Sale
                 $sale = Sale::create([
