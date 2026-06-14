@@ -8,6 +8,7 @@ use App\Models\Setting;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
@@ -20,7 +21,7 @@ class ReportController extends Controller
         $startMs = (int)(Carbon::parse($dateFrom)->startOfDay()->timestamp * 1000);
         $endMs   = (int)(Carbon::parse($dateTo)->endOfDay()->timestamp * 1000);
 
-        $query = Sale::where('cashierId', $authUser['id'])
+        $query = Sale::query()->where('cashierId', $authUser['id'])
             ->where('status', 'SUCCESS')
             ->where('createdAtEpochMs', '>=', $startMs)
             ->where('createdAtEpochMs', '<=', $endMs);
@@ -62,31 +63,27 @@ class ReportController extends Controller
         $startMs = (int)(Carbon::parse($dateFrom)->startOfDay()->timestamp * 1000);
         $endMs   = (int)(Carbon::parse($dateTo)->endOfDay()->timestamp * 1000);
 
-        $sales = Sale::where('cashierId', $authUser['id'])
+        $salesByDate = Sale::query()->where('cashierId', $authUser['id'])
             ->where('status', 'SUCCESS')
             ->where('createdAtEpochMs', '>=', $startMs)
             ->where('createdAtEpochMs', '<=', $endMs)
-            ->get(['total', 'createdAtEpochMs']);
+            ->selectRaw("DATE_FORMAT(FROM_UNIXTIME(createdAtEpochMs / 1000), '%d %b') as date")
+            ->selectRaw('SUM(total) as revenue')
+            ->groupBy(DB::raw("DATE(FROM_UNIXTIME(createdAtEpochMs / 1000))"))
+            ->orderBy(DB::raw("DATE(FROM_UNIXTIME(createdAtEpochMs / 1000))"))
+            ->pluck('revenue', 'date')
+            ->toArray();
 
-        // Group by date
         $dailyData = [];
         $current   = Carbon::parse($dateFrom);
         $end       = Carbon::parse($dateTo);
 
         while ($current->lte($end)) {
-            $dayStart = (int)($current->copy()->startOfDay()->timestamp * 1000);
-            $dayEnd   = (int)($current->copy()->endOfDay()->timestamp * 1000);
-
-            $dayRevenue = $sales->filter(function ($s) use ($dayStart, $dayEnd) {
-                return $s->createdAtEpochMs >= $dayStart && $s->createdAtEpochMs <= $dayEnd;
-            })->sum('total');
+            $label = $current->format('d M');
 
             $dailyData[] = [
-                'date'    => $current->format('d M'),
-                'revenue' => $dayRevenue,
-                'count'   => $sales->filter(function ($s) use ($dayStart, $dayEnd) {
-                    return $s->createdAtEpochMs >= $dayStart && $s->createdAtEpochMs <= $dayEnd;
-                })->count(),
+                'date'    => $label,
+                'revenue' => (int) ($salesByDate[$label] ?? 0),
             ];
 
             $current->addDay();
@@ -107,7 +104,7 @@ class ReportController extends Controller
         $startMs = (int)(Carbon::parse($dateFrom)->startOfDay()->timestamp * 1000);
         $endMs   = (int)(Carbon::parse($dateTo)->endOfDay()->timestamp * 1000);
 
-        $sales = Sale::where('cashierId', $authUser['id'])
+        $sales = Sale::query()->where('cashierId', $authUser['id'])
             ->where('status', 'SUCCESS')
             ->where('createdAtEpochMs', '>=', $startMs)
             ->where('createdAtEpochMs', '<=', $endMs)
@@ -121,7 +118,7 @@ class ReportController extends Controller
         $totalSubtotal     = $sales->sum('subtotal');
         $labaKotor         = max(0, $totalSubtotal - $totalDiscount);
 
-        $settings = Setting::first();
+        $settings = Setting::query()->first();
 
         $pdf = Pdf::loadView('pdf.sales-report', compact(
             'sales',
@@ -146,8 +143,8 @@ class ReportController extends Controller
      */
     public function receiptPdf($sale)
     {
-        $sale     = Sale::with('items', 'cashier')->findOrFail($sale);
-        $settings = Setting::first();
+        $sale     = Sale::query()->with('items', 'cashier')->findOrFail($sale);
+        $settings = Setting::query()->first();
 
         $pdf = Pdf::loadView('pdf.receipt', compact('sale', 'settings'));
 

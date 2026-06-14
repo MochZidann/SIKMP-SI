@@ -12,13 +12,13 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $totalUsers   = User::count();
-        $totalMembers = Member::count();
-        $activePromos = Promo::where('isActive', true)
+        $totalUsers   = User::query()->count('*');
+        $totalMembers = Member::query()->count('*');
+        $activePromos = Promo::query()->where('isActive', true)
             ->where('validUntilEpochMs', '>=', now()->timestamp * 1000)
             ->count();
 
-        $recentLogs = AuditLog::with('user')
+        $recentLogs = AuditLog::query()->with('user')
             ->orderBy('createdAtEpochMs', 'desc')
             ->limit(10)
             ->get();

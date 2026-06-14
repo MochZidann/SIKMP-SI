@@ -30,7 +30,8 @@ class ProfileController extends Controller
         }
 
         $qrisExists = Storage::disk('public')->exists('qris_payment.jpg');
-        $settingHistory = AuditLog::where('entity', 'setting')
+        $settingHistory = AuditLog::query()
+            ->where('entity', 'setting')
             ->orderByDesc('createdAtEpochMs')
             ->limit(10)
             ->get();
