@@ -7,6 +7,7 @@ use App\Helpers\PasswordHasher;
 use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
@@ -29,14 +30,9 @@ class UserController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $resetRequestsCount = User::where('needsPasswordReset', true)->count();
+        $resetRequestsCount = User::query()->where('needsPasswordReset', true)->count();
 
         return view('admin.users.index', compact('users', 'search', 'role', 'tab', 'resetRequestsCount'));
-    }
-
-    public function create()
-    {
-        return view('admin.users.index'); // handled by modal
     }
 
     public function store(Request $request)
@@ -52,27 +48,21 @@ class UserController extends Controller
         $hash = PasswordHasher::hash($request->password, $salt);
 
         $user = User::create([
-            'name'               => $request->name,
-            'username'           => $request->username,
-            'passwordHash'       => $hash,
-            'salt'               => $salt,
-            'role'               => $request->role,
-            'isActive'           => $request->boolean('isActive', true),
+            'name'             => $request->name,
+            'username'         => $request->username,
+            'passwordHash'     => $hash,
+            'salt'             => $salt,
+            'role'             => $request->role,
+            'isActive'         => $request->boolean('isActive', true),
             'needsPasswordReset' => false,
             'createdAtEpochMs'   => (int)(microtime(true) * 1000),
         ]);
 
         $authUser = session('auth_user');
-        AuditLog::log($authUser['id'], 'CREATE', 'user', $user->id, "Membuat user: {$user->name} ({$user->role})");
-
+        AuditLog::log($authUser['id'], 'CREATE', 'user', $user->id, "Membuat user: {$user->name}");
         \App\Services\FirebaseService::syncUser($user);
 
-        return redirect()->route('admin.users.index')->with('success', "User \"{$user->name}\" berhasil ditambahkan.");
-    }
-
-    public function edit(User $user)
-    {
-        return response()->json($user);
+        return redirect()->route('admin.users.index')->with('success', "User berhasil ditambahkan.");
     }
 
     public function update(Request $request, User $user)
@@ -99,69 +89,46 @@ class UserController extends Controller
         }
 
         $user->update($data);
-
-        $authUser = session('auth_user');
-        AuditLog::log($authUser['id'], 'UPDATE', 'user', $user->id, "Memperbarui user: {$user->name}");
-
+        AuditLog::log(session('auth_user.id'), 'UPDATE', 'user', $user->id, "Update user: {$user->name}");
         \App\Services\FirebaseService::syncUser($user);
 
-        return redirect()->route('admin.users.index')->with('success', "User \"{$user->name}\" berhasil diperbarui.");
+        return redirect()->route('admin.users.index')->with('success', "User berhasil diperbarui.");
     }
 
-    public function destroy(User $user)
+    public function destroy($id)
     {
+        $user = User::findOrFail($id);
         $authUser = session('auth_user');
 
-        if ($user->id === $authUser['id']) {
-            return redirect()->route('admin.users.index')->with('error', 'Anda tidak bisa menghapus akun sendiri.');
+        if ($user->id == $authUser['id']) {
+            return back()->with('error', 'Tidak bisa menghapus akun sendiri.');
         }
 
-        $userName = $user->name;
         $username = $user->username;
-        $user->delete();
+        $userName = $user->name;
 
-        AuditLog::log($authUser['id'], 'DELETE', 'user', $user->id, "Menghapus user: {$userName}");
+        // Bypass model event dengan DB Query Builder
+        DB::table('users')->where('id', $id)->delete();
 
+        AuditLog::log($authUser['id'], 'DELETE', 'user', $id, "Menghapus user: {$userName}");
         \App\Services\FirebaseService::deleteUser($username);
 
-        return redirect()->route('admin.users.index')->with('success', "User \"{$userName}\" berhasil dihapus.");
+        return redirect()->route('admin.users.index')->with('success', "User berhasil dihapus.");
     }
 
     public function resetPassword(User $user)
     {
         $salt = PasswordHasher::generateSalt();
-        $hash = PasswordHasher::hash('123456', $salt);
-
         $user->update([
-            'passwordHash'       => $hash,
+            'passwordHash'       => PasswordHasher::hash('123456', $salt),
             'salt'               => $salt,
             'needsPasswordReset' => false,
             'isSynced'           => false,
         ]);
 
-        $authUser = session('auth_user');
-        AuditLog::log($authUser['id'], 'RESET_PASSWORD', 'user', $user->id, "Reset password user: {$user->name}");
-
+        AuditLog::log(session('auth_user.id'), 'RESET', 'user', $user->id, "Reset password: {$user->name}");
         \App\Services\FirebaseService::syncUser($user);
 
-        return redirect()->back(fallback: route('admin.users.index'))->with('success', "Password \"{$user->name}\" berhasil direset ke '123456'.");
-    }
-
-    public function toggleActive(User $user)
-    {
-        $authUser = session('auth_user');
-
-        if ($user->id === $authUser['id']) {
-            return redirect()->route('admin.users.index')->with('error', 'Anda tidak bisa menonaktifkan akun sendiri.');
-        }
-
-        $user->update(['isActive' => !$user->isActive]);
-
-        $status = $user->isActive ? 'diaktifkan' : 'dinonaktifkan';
-        AuditLog::log($authUser['id'], 'TOGGLE_ACTIVE', 'user', $user->id, "User {$user->name} {$status}");
-
-        \App\Services\FirebaseService::syncUser($user);
-
-        return redirect()->route('admin.users.index')->with('success', "User \"{$user->name}\" berhasil {$status}.");
+        return back()->with('success', "Password direset ke 123456");
     }
 }
