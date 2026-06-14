@@ -206,12 +206,6 @@
                             {{ $sales->links() }}
                         </nav>
                     </div>
-
-                    <div class="text-sm text-gray-500">
-                        Showing <span class="font-medium">{{ $sales->firstItem() }}</span>
-                        to <span class="font-medium">{{ $sales->lastItem() }}</span>
-                        of <span class="font-medium">{{ $sales->total() }}</span> results
-                    </div>
                 </div>
             </div>
         @endif

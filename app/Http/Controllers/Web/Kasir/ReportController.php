@@ -45,7 +45,6 @@ class ReportController extends Controller
             'totalDiscount',
             'totalTax',
             'labaKotor',
-            'avgTransaction',
             'dateFrom',
             'dateTo'
         ));
@@ -125,8 +124,16 @@ class ReportController extends Controller
         $settings = Setting::first();
 
         $pdf = Pdf::loadView('pdf.sales-report', compact(
-            'sales', 'totalRevenue', 'totalTransactions', 'totalDiscount', 'totalTax', 'labaKotor',
-            'dateFrom', 'dateTo', 'authUser', 'settings'
+            'sales',
+            'totalRevenue',
+            'totalTransactions',
+            'totalDiscount',
+            'totalTax',
+            'labaKotor',
+            'dateFrom',
+            'dateTo',
+            'authUser',
+            'settings'
         ));
 
         $pdf->setPaper('a4', 'portrait');
