@@ -79,6 +79,30 @@
                 </div>
             </form>
         </div>
+
+        <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-base font-bold text-gray-900">Riwayat Profil</h3>
+                    <p class="text-sm text-gray-500">Perubahan terakhir untuk profil koperasi</p>
+                </div>
+            </div>
+            @if(isset($settingHistory) && $settingHistory->isNotEmpty())
+                <div class="space-y-3">
+                    @foreach($settingHistory as $log)
+                        <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                            <div class="flex items-center justify-between gap-3 text-sm text-gray-600">
+                                <span class="font-semibold text-gray-900">{{ $log->action ?? 'UPDATE' }}</span>
+                                <span>{{ $log->createdAtEpochMs ? \Carbon\Carbon::createFromTimestampMs($log->createdAtEpochMs)->format('d M Y H:i') : ($log->created_at ? $log->created_at->format('d M Y H:i') : '-') }}</span>
+                            </div>
+                            <p class="mt-2 text-sm text-gray-500">{{ $log->detail ?? 'Perubahan profil koperasi' }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-sm text-gray-500">Belum ada riwayat perubahan profil.</p>
+            @endif
+        </div>
     </div>
 
     {{-- QRIS Payment Settings (Right 1 col) --}}

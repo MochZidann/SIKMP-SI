@@ -14,7 +14,9 @@ class DashboardController extends Controller
     {
         $totalUsers   = User::count();
         $totalMembers = Member::count();
-        $activePromos = Promo::where('isActive', true)->count();
+        $activePromos = Promo::where('isActive', true)
+            ->where('validUntilEpochMs', '>=', now()->timestamp * 1000)
+            ->count();
 
         $recentLogs = AuditLog::with('user')
             ->orderBy('createdAtEpochMs', 'desc')

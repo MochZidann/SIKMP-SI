@@ -235,7 +235,7 @@
                 </div>
                 <div x-show="createPromoType === 'transaksi'" x-cloak>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Minimum Pembelian</label>
-                    <input type="number" name="min_purchase" min="0" placeholder="0"
+                    <input type="number" name="min_purchase" min="0" placeholder="0" required x-model="createPromoMinPurchase" x-init="createPromoMinPurchase = 0"
                            class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">
                 </div>
                 <div x-show="createPromoType === 'produk'" x-cloak>

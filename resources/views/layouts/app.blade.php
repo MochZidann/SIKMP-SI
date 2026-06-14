@@ -45,25 +45,21 @@
     }"
            class="fixed inset-y-0 left-0 z-40 w-64 transform transition-all duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col border-r border-gray-200 bg-white flex-shrink-0">
         {{-- Logo Header --}}
-        <div class="{{ $roleColors['bg'] }} px-5 py-5">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <img src="{{ asset('assets/images/sikmp_white.png') }}" class="h-10 w-10 object-contain" alt="Logo">
-                    <span class="text-white font-bold text-lg select-none">SIKMP</span>
-                </div>
-                <button @click="mobileMenu = false" class="lg:hidden text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 focus:outline-none">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-            <div class="mt-4 flex items-center gap-2">
-                <div class="h-8 w-8 rounded-full bg-white/20 flex items-center justify-center">
-                    <svg class="h-4 w-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                </div>
-                <div class="min-w-0 flex-1">
-                    <p class="text-sm font-medium text-white truncate">{{ $authUser['name'] ?? 'User' }}</p>
-                </div>
+        <div class="{{ $roleColors['bg'] }} px-6 py-6 relative flex flex-col items-start border-b border-black/10">
+            {{-- Tombol Close Mobile --}}
+            <button @click="mobileMenu = false" class="lg:hidden absolute top-4 right-4 text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 focus:outline-none">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            {{-- Logo --}}
+            <img src="{{ asset('assets/images/sikmp_white.png') }}" class="h-12 w-auto mb-4 drop-shadow-sm" alt="Logo">
+
+            {{-- Info User --}}
+            <div class="flex flex-col w-full pr-4">
+                <h3 class="text-base font-bold text-white leading-tight truncate">{{ $authUser['name'] ?? 'User' }}</h3>
+                <span class="text-[11px] text-white/80 uppercase tracking-wider font-semibold mt-1">{{ $roleLabel }}</span>
             </div>
         </div>
 

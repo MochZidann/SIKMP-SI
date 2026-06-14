@@ -12,9 +12,10 @@ class ProfileController extends Controller
 {
     public function index()
     {
-        $setting = Setting::firstOrCreate(
-            ['id' => 1],
-            [
+        $setting = Setting::orderByDesc('updatedAtEpochMs')->first();
+
+        if (! $setting) {
+            $setting = Setting::create([
                 'koperasiName'    => 'Koperasi Desa Jajar',
                 'koperasiAddress' => '',
                 'koperasiPhone'   => '',
@@ -25,12 +26,16 @@ class ProfileController extends Controller
                 'longitude'       => 110.4262,
                 'isSynced'        => false,
                 'updatedAtEpochMs' => (int)(microtime(true) * 1000),
-            ]
-        );
+            ]);
+        }
 
         $qrisExists = Storage::disk('public')->exists('qris_payment.jpg');
+        $settingHistory = AuditLog::where('entity', 'setting')
+            ->orderByDesc('createdAtEpochMs')
+            ->limit(10)
+            ->get();
 
-        return view('admin.profile', compact('setting', 'qrisExists'));
+        return view('admin.profile', compact('setting', 'qrisExists', 'settingHistory'));
     }
 
     public function update(Request $request)
@@ -46,19 +51,35 @@ class ProfileController extends Controller
             'longitude'       => 'required|numeric|between:-180,180',
         ]);
 
-        $setting = Setting::firstOrFail();
-        $setting->update([
-            'koperasiName'    => $request->koperasiName,
-            'koperasiAddress' => $request->koperasiAddress,
-            'koperasiPhone'   => $request->koperasiPhone ?? '',
-            'taxPercent'      => $request->taxPercent,
-            'discountPercent' => $request->discountPercent,
-            'shuParameter'    => $request->shuParameter,
-            'latitude'        => $request->latitude,
-            'longitude'       => $request->longitude,
-            'isSynced'        => false,
-            'updatedAtEpochMs' => (int)(microtime(true) * 1000),
-        ]);
+        $setting = Setting::orderByDesc('updatedAtEpochMs')->first();
+
+        if (! $setting) {
+            $setting = Setting::create([
+                'koperasiName'    => $request->koperasiName,
+                'koperasiAddress' => $request->koperasiAddress,
+                'koperasiPhone'   => $request->koperasiPhone ?? '',
+                'taxPercent'      => $request->taxPercent,
+                'discountPercent' => $request->discountPercent,
+                'shuParameter'    => $request->shuParameter,
+                'latitude'        => $request->latitude,
+                'longitude'       => $request->longitude,
+                'isSynced'        => false,
+                'updatedAtEpochMs' => (int)(microtime(true) * 1000),
+            ]);
+        } else {
+            $setting->update([
+                'koperasiName'    => $request->koperasiName,
+                'koperasiAddress' => $request->koperasiAddress,
+                'koperasiPhone'   => $request->koperasiPhone ?? '',
+                'taxPercent'      => $request->taxPercent,
+                'discountPercent' => $request->discountPercent,
+                'shuParameter'    => $request->shuParameter,
+                'latitude'        => $request->latitude,
+                'longitude'       => $request->longitude,
+                'isSynced'        => false,
+                'updatedAtEpochMs' => (int)(microtime(true) * 1000),
+            ]);
+        }
 
         $authUser = session('auth_user');
         AuditLog::log($authUser['id'], 'UPDATE', 'setting', $setting->id, 'Memperbarui profil koperasi');

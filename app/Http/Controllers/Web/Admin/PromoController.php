@@ -26,7 +26,15 @@ class PromoController extends Controller
                 });
             })
             ->when($active !== null && $active !== '', function ($q) use ($active) {
-                $q->where('isActive', $active === '1');
+                if ($active === '1') {
+                    $q->where('isActive', true)
+                        ->where('validUntilEpochMs', '>=', now()->timestamp * 1000);
+                } else {
+                    $q->where(function ($qq) {
+                        $qq->where('isActive', false)
+                            ->orWhere('validUntilEpochMs', '<', now()->timestamp * 1000);
+                    });
+                }
             })
             ->orderBy('id', 'desc')
             ->paginate(12)
