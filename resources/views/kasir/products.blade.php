@@ -52,7 +52,7 @@
                 {{-- Product Image / Placeholder --}}
                 <div class="relative aspect-square w-full overflow-hidden rounded-xl bg-gray-50 flex items-center justify-center mb-3">
                     @if($p->imagePath && !str_starts_with($p->imagePath, '/data/'))
-                        <img src="{{ asset('storage/' . $p->imagePath) }}" alt="{{ $p->name }}" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
+                        <img src="{{ str_starts_with($p->imagePath, 'http') ? $p->imagePath : asset('storage/' . $p->imagePath) }}" alt="{{ $p->name }}" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
                     @else
                         <svg class="h-10 w-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>

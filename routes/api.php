@@ -29,6 +29,7 @@ Route::prefix('sync')->group(function () {
     Route::post('/audit-logs', [SyncController::class, 'syncAuditLogs']);
     Route::post('/audit', [SyncController::class, 'syncAuditLogs']); // Alias for audit
     Route::post('/promos', [SyncController::class, 'syncPromos']);
+    Route::post('/categories', [SyncController::class, 'syncCategories']);
     
     // PULL Endpoints (MySQL -> HP)
     Route::get('/users', [SyncController::class, 'pullUsers']);
@@ -41,6 +42,7 @@ Route::prefix('sync')->group(function () {
     Route::get('/audit-logs', [SyncController::class, 'pullAuditLogs']);
     Route::get('/audit', [SyncController::class, 'pullAuditLogs']); // Alias for audit
     Route::get('/promos', [SyncController::class, 'pullPromos']);
+    Route::get('/categories', [SyncController::class, 'pullCategories']);
     
     // DELETE Endpoints
     Route::delete('/users/{username}', [SyncController::class, 'deleteUser']);

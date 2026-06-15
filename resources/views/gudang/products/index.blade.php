@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Manajemen Produk')
 @section('page-title', 'Manajemen Produk')
@@ -78,7 +78,7 @@
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-3">
                                     @if($product->imagePath && !str_starts_with($product->imagePath, '/data/'))
-                                        <img src="{{ asset('storage/' . $product->imagePath) }}" alt="{{ $product->name }}" class="h-10 w-10 rounded-lg object-cover ring-1 ring-gray-200">
+                                        <img src="{{ str_starts_with($product->imagePath, 'http') ? $product->imagePath : asset('storage/' . $product->imagePath) }}" alt="{{ $product->name }}" class="h-10 w-10 rounded-lg object-cover ring-1 ring-gray-200">
                                     @else
                                         <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
                                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
@@ -87,7 +87,7 @@
                                     <div>
                                         <p class="text-sm font-medium text-gray-900">{{ $product->name }}</p>
                                         @if($isExpired)
-                                            <span class="text-xs text-red-500 font-medium">⚠ Kadaluarsa</span>
+                                            <span class="text-xs text-red-500 font-medium">âš  Kadaluarsa</span>
                                         @endif
                                     </div>
                                 </div>
@@ -279,7 +279,7 @@
 
                 {{-- Image Preview for Edit --}}
                 <div x-show="isEditing && form.imagePath && !form.imagePath.startsWith('/data/')" class="flex items-center gap-3">
-                    <img :src="'/storage/' + form.imagePath" class="h-16 w-16 rounded-xl object-cover ring-1 ring-gray-200">
+                    <img :src="form.imagePath && form.imagePath.startsWith('http') ? form.imagePath : '/storage/' + form.imagePath" class="h-16 w-16 rounded-xl object-cover ring-1 ring-gray-200">
                     <p class="text-xs text-gray-500">Gambar saat ini. Upload baru untuk mengganti.</p>
                 </div>
 

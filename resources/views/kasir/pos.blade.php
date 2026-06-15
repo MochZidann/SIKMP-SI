@@ -6,7 +6,7 @@
 @section('content')
 <div x-data="posApp()" x-init="init()" class="h-[calc(100vh-8rem)]">
     <div class="grid grid-cols-12 gap-4 h-full">
-        {{-- ═══════════ LEFT PANEL — Products (65%) ═══════════ --}}
+        {{-- â•â•â•â•â•â•â•â•â•â•â• LEFT PANEL â€” Products (65%) â•â•â•â•â•â•â•â•â•â•â• --}}
         <div class="col-span-8 flex flex-col min-h-0">
             {{-- Search + Barcode --}}
             <div class="flex gap-3 mb-4">
@@ -58,7 +58,7 @@
                             {{-- Image / Placeholder --}}
                             <div class="relative w-full aspect-square rounded-xl bg-gray-100 mb-3 overflow-hidden flex items-center justify-center">
                                 <template x-if="product.imagePath && !product.imagePath.startsWith('/data/')">
-                                    <img :src="'/storage/' + product.imagePath" :alt="product.name" class="w-full h-full object-cover">
+                                    <img :src="product.imagePath && product.imagePath.startsWith('http') ? product.imagePath : '/storage/' + product.imagePath" :alt="product.name" class="w-full h-full object-cover">
                                 </template>
                                 <template x-if="!product.imagePath || product.imagePath.startsWith('/data/')">
                                     <svg class="h-10 w-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
@@ -83,7 +83,7 @@
             </div>
         </div>
 
-        {{-- ═══════════ RIGHT PANEL — Cart (35%) ═══════════ --}}
+        {{-- â•â•â•â•â•â•â•â•â•â•â• RIGHT PANEL â€” Cart (35%) â•â•â•â•â•â•â•â•â•â•â• --}}
         <div class="col-span-4 flex flex-col min-h-0 rounded-2xl bg-white border border-gray-100 shadow-sm">
             {{-- Cart Header --}}
             <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
@@ -115,11 +115,11 @@
                     <div class="flex items-center gap-3 rounded-xl bg-gray-50 px-3 py-2.5 group">
                         <div class="flex-1 min-w-0">
                             <p class="text-sm font-semibold text-gray-900 truncate" x-text="item.name"></p>
-                            <p class="text-xs text-gray-500" x-text="formatCurrency(item.price) + ' × ' + item.qty"></p>
+                            <p class="text-xs text-gray-500" x-text="formatCurrency(item.price) + ' Ã— ' + item.qty"></p>
                         </div>
                         <div class="flex items-center gap-1.5">
                             <button @click="updateQty(idx, -1)"
-                                    class="flex h-7 w-7 items-center justify-center rounded-lg bg-white border border-gray-200 text-gray-600 hover:bg-red-50 hover:border-red-200 hover:text-red-600 transition text-sm font-bold">−</button>
+                                    class="flex h-7 w-7 items-center justify-center rounded-lg bg-white border border-gray-200 text-gray-600 hover:bg-red-50 hover:border-red-200 hover:text-red-600 transition text-sm font-bold">âˆ’</button>
                             <span class="w-7 text-center text-sm font-bold text-gray-900" x-text="item.qty"></span>
                             <button @click="updateQty(idx, 1)"
                                     :disabled="item.qty >= item.maxStock"
@@ -218,7 +218,7 @@
         </div>
     </div>
 
-    {{-- ═══════════ PAYMENT MODAL ═══════════ --}}
+    {{-- â•â•â•â•â•â•â•â•â•â•â• PAYMENT MODAL â•â•â•â•â•â•â•â•â•â•â• --}}
     <div x-show="showPaymentModal" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
          x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
          class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" @click.self="showPaymentModal = false" style="display:none;">
@@ -263,9 +263,9 @@
 
                     {{-- Numpad --}}
                     <div class="grid grid-cols-3 gap-2 mb-4">
-                        <template x-for="key in ['1','2','3','4','5','6','7','8','9','00','0','⌫']" :key="key">
+                        <template x-for="key in ['1','2','3','4','5','6','7','8','9','00','0','âŒ«']" :key="key">
                             <button @click="numpadInput(key)"
-                                    :class="key === '⌫' ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'"
+                                    :class="key === 'âŒ«' ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'"
                                     class="rounded-xl py-3 text-lg font-semibold transition active:scale-95"
                                     x-text="key">
                             </button>
@@ -318,7 +318,7 @@
         </div>
     </div>
 
-    {{-- ═══════════ SUCCESS MODAL ═══════════ --}}
+    {{-- â•â•â•â•â•â•â•â•â•â•â• SUCCESS MODAL â•â•â•â•â•â•â•â•â•â•â• --}}
     <div x-show="showSuccessModal" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
          x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
          class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" style="display:none;">
@@ -612,7 +612,7 @@ function posApp() {
         },
 
         numpadInput(key) {
-            if (key === '⌫') {
+            if (key === 'âŒ«') {
                 this.amountPaidStr = this.amountPaidStr.slice(0, -1);
             } else {
                 this.amountPaidStr += key;

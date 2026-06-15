@@ -60,33 +60,27 @@ class ReportController extends Controller
         $dateFrom  = $request->get('date_from', Carbon::today()->subDays(6)->format('Y-m-d'));
         $dateTo    = $request->get('date_to', Carbon::today()->format('Y-m-d'));
 
-        $startMs = (int)(Carbon::parse($dateFrom)->startOfDay()->timestamp * 1000);
-        $endMs   = (int)(Carbon::parse($dateTo)->endOfDay()->timestamp * 1000);
-
-        $salesByDate = Sale::query()->where('cashierId', $authUser['id'])
-            ->where('status', 'SUCCESS')
-            ->where('createdAtEpochMs', '>=', $startMs)
-            ->where('createdAtEpochMs', '<=', $endMs)
-            ->selectRaw("DATE_FORMAT(FROM_UNIXTIME(createdAtEpochMs / 1000), '%d %b') as date")
-            ->selectRaw('SUM(total) as revenue')
-            ->groupBy(DB::raw("DATE(FROM_UNIXTIME(createdAtEpochMs / 1000))"))
-            ->orderBy(DB::raw("DATE(FROM_UNIXTIME(createdAtEpochMs / 1000))"))
-            ->pluck('revenue', 'date')
-            ->toArray();
+        $startDate = Carbon::parse($dateFrom)->startOfDay();
+        $endDate   = Carbon::parse($dateTo)->endOfDay();
+        
+        $days = $startDate->diffInDays($endDate->copy()->startOfDay()) + 1;
+        $days = max($days, 1);
 
         $dailyData = [];
-        $current   = Carbon::parse($dateFrom);
-        $end       = Carbon::parse($dateTo);
+        for ($i = 0; $i < $days; $i++) {
+            $dayStart = $startDate->copy()->addDays($i)->getTimestampMs();
+            $dayEnd   = $startDate->copy()->addDays($i + 1)->getTimestampMs();
 
-        while ($current->lte($end)) {
-            $label = $current->format('d M');
+            $total = Sale::where('cashierId', $authUser['id'])
+                ->where('status', 'SUCCESS')
+                ->where('createdAtEpochMs', '>=', $dayStart)
+                ->where('createdAtEpochMs', '<', $dayEnd)
+                ->sum('total');
 
             $dailyData[] = [
-                'date'    => $label,
-                'revenue' => (int) ($salesByDate[$label] ?? 0),
+                'date'    => $startDate->copy()->addDays($i)->format('d M'),
+                'revenue' => (int) $total,
             ];
-
-            $current->addDay();
         }
 
         return response()->json($dailyData);

@@ -35,11 +35,11 @@
                 </a>
                 <a href="{{ route('gudang.stock', ['search' => $search, 'filter' => 'low']) }}"
                    class="rounded-full px-4 py-2 text-sm font-medium transition {{ $filter === 'low' ? 'bg-red-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
-                    🔴 Stok Rendah
+                    ðŸ”´ Stok Rendah
                 </a>
                 <a href="{{ route('gudang.stock', ['search' => $search, 'filter' => 'ok']) }}"
                    class="rounded-full px-4 py-2 text-sm font-medium transition {{ $filter === 'ok' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
-                    🟢 Stok Aman
+                    ðŸŸ¢ Stok Aman
                 </a>
             </div>
         </div>
@@ -72,7 +72,7 @@
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-3">
                                     @if($product->imagePath && !str_starts_with($product->imagePath, '/data/'))
-                                        <img src="{{ asset('storage/' . $product->imagePath) }}" alt="{{ $product->name }}" class="h-10 w-10 rounded-lg object-cover ring-1 ring-gray-200">
+                                        <img src="{{ str_starts_with($product->imagePath, 'http') ? $product->imagePath : asset('storage/' . $product->imagePath) }}" alt="{{ $product->name }}" class="h-10 w-10 rounded-lg object-cover ring-1 ring-gray-200">
                                     @else
                                         <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
                                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
