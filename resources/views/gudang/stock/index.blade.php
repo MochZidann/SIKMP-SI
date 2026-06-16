@@ -38,11 +38,11 @@
                 </a>
                 <a href="{{ route('gudang.stock', ['search' => $search, 'filter' => 'low']) }}"
                    class="rounded-full px-4 py-2 text-sm font-medium transition {{ $filter === 'low' ? 'bg-red-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
-                    ðŸ”´ Stok Rendah
+                    Stok Rendah
                 </a>
                 <a href="{{ route('gudang.stock', ['search' => $search, 'filter' => 'ok']) }}"
                    class="rounded-full px-4 py-2 text-sm font-medium transition {{ $filter === 'ok' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
-                    ðŸŸ¢ Stok Aman
+                    Stok Aman
                 </a>
             </div>
         </div>
