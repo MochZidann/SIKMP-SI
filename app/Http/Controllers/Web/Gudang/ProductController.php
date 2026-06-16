@@ -18,6 +18,21 @@ class ProductController extends Controller
     {
         $search = $request->input('search');
         $categoryFilter = $request->input('category');
+
+        // Repair database: match products to categories if category_id is null
+        Product::whereNull('category_id')
+            ->whereNotNull('category')
+            ->where('category', '!=', '')
+            ->each(function ($product) {
+                $cat = Category::firstOrCreate([
+                    'name' => $product->category
+                ], [
+                    'createdAtEpochMs' => (int)(microtime(true) * 1000),
+                    'isSynced' => false
+                ]);
+                $product->update(['category_id' => $cat->id]);
+            });
+
         $categories = Category::orderBy('name')->get();
         $distinctCategories = Product::select('category')->distinct()->whereNotNull('category')->orderBy('category')->pluck('category');
 
@@ -189,6 +204,20 @@ class ProductController extends Controller
         AuditLog::log($authUser['id'], 'DELETE', 'product', null, "Produk dihapus: {$name}");
 
         return redirect()->route('gudang.products.index')->with('success', "Produk \"{$name}\" berhasil dihapus.");
+    }
+
+    public function getByBarcode($barcode)
+    {
+        $product = Product::where('barcode', $barcode)->first();
+        if ($product) {
+            return response()->json([
+                'found' => true,
+                'product' => $product
+            ]);
+        }
+        return response()->json([
+            'found' => false
+        ]);
     }
 
     public function exportExcel()

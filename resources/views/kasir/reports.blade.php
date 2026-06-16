@@ -341,59 +341,60 @@
         fetch('{{ route('kasir.reports.chart-data') }}?' + queryParams.toString())
             .then(res => res.json())
             .then(data => {
-                const options = {
-                    chart: {
-                        type: 'area',
-                        height: 280,
-                        toolbar: { show: false },
-                        fontFamily: 'Inter, sans-serif',
-                        sparkline: { enabled: false }
-                    },
-                    stroke: {
-                        curve: 'smooth',
-                        width: 3
-                    },
-                    colors: ['#2563EB'], // Blue
-                    fill: {
-                        type: 'gradient',
-                        gradient: {
-                            shadeIntensity: 1,
-                            opacityFrom: 0.45,
-                            opacityTo: 0.05,
-                            stops: [0, 90, 100]
-                        }
-                    },
-                    series: [{
-                        name: 'Pendapatan (Rp)',
-                        data: data.map(d => d.revenue)
-                    }],
-                    xaxis: {
-                        categories: data.map(d => d.date),
-                        labels: {
-                            style: { colors: '#6B7280', fontSize: '11px' }
-                        }
-                    },
-                    yaxis: {
-                        labels: {
-                            style: { colors: '#6B7280' },
-                            formatter: function(val) {
-                                return 'Rp ' + Number(val).toLocaleString('id-ID');
-                            }
-                        }
-                    },
-                    tooltip: {
-                        y: {
-                            formatter: function (val) {
-                                return 'Rp ' + Number(val).toLocaleString('id-ID');
-                            }
-                        }
-                    },
-                    grid: {
-                        borderColor: '#F3F4F6',
-                        strokeDashArray: 4
+        const options = {
+            chart: {
+                type: 'area',
+                height: 280,
+                toolbar: { show: false },
+                fontFamily: 'Inter, sans-serif',
+                sparkline: { enabled: false }
+            },
+            // TAMBAHKAN INI UNTUK ANGKA DI ATAS TITIK GRAFIK
+            dataLabels: {
+                enabled: true,
+                style: { fontSize: '10px', colors: ['#2563EB'] },
+                formatter: function(val) {
+                    if (val >= 1000000000) return (val / 1000000000).toFixed(1) + ' M';
+                    if (val >= 1000000) return (val / 1000000).toFixed(1) + ' Jt';
+                    if (val >= 1000) return (val / 1000).toFixed(0) + ' Rb';
+                    return val;
+                }
+            },
+            stroke: { curve: 'smooth', width: 3 },
+            colors: ['#2563EB'],
+            fill: {
+                type: 'gradient',
+                gradient: { shadeIntensity: 1, opacityFrom: 0.45, opacityTo: 0.05, stops: [0, 90, 100] }
+            },
+            series: [{
+                name: 'Pendapatan (Rp)',
+                data: data.map(d => d.revenue)
+            }],
+            xaxis: {
+                categories: data.map(d => d.date),
+                labels: { style: { colors: '#6B7280', fontSize: '11px' } }
+            },
+            yaxis: {
+                labels: {
+                    style: { colors: '#6B7280' },
+                    // FORMAT SINGKAT UNTUK SISI KIRI (Y-AXIS)
+                    formatter: function(val) {
+                        if (val >= 1000000) return (val / 1000000).toFixed(1) + ' jt';
+                        if (val >= 1000) return (val / 1000).toFixed(0) + ' rb';
+                        return val;
                     }
-                };
-
+                }
+            },
+            tooltip: {
+                y: {
+                    // TOOLTIP TETAP LENGKAP SAAT DI-HOVER
+                    formatter: function (val) {
+                        return 'Rp ' + Number(val).toLocaleString('id-ID');
+                    }
+                }
+            },
+            grid: { borderColor: '#F3F4F6', strokeDashArray: 4 }
+        };
                 const chart = new ApexCharts(document.querySelector("#revenueChart"), options);
                 chart.render();
             })

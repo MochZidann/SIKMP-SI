@@ -74,6 +74,7 @@ Route::prefix('gudang')->middleware('role:ADMIN_GUDANG')->name('gudang.')->group
     Route::get('/dashboard', [\App\Http\Controllers\Web\Gudang\DashboardController::class, 'index'])->name('dashboard');
 
     // Product Management
+    Route::get('/products/barcode/{barcode}', [\App\Http\Controllers\Web\Gudang\ProductController::class, 'getByBarcode'])->name('products.by-barcode');
     Route::resource('products', \App\Http\Controllers\Web\Gudang\ProductController::class)->except(['show']);
     Route::get('products-export/excel', [\App\Http\Controllers\Web\Gudang\ProductController::class, 'exportExcel'])->name('products.export.excel');
 

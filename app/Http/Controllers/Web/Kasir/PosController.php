@@ -184,7 +184,7 @@ class PosController extends Controller
                     ->where('transactionId', 'like', 'TRX-%-W%')
                     ->count();
                 $sequence = $todayCount + 1;
-                $transactionId = 'TRX-' . \Carbon\Carbon::now('Asia/Jakarta')->format('ymd') . '-W' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
+                $transactionId = 'TRX-' . \Carbon\Carbon::now('Asia/Jakarta')->format('Ymd') . '-W' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
 
                 // 6. Create Sale
                 $sale = Sale::create([

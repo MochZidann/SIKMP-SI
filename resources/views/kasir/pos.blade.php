@@ -16,10 +16,17 @@
                            @input.debounce.200ms="filterProducts()"
                            @keydown.enter="addFirstFilteredProduct()"
                            placeholder="Cari produk atau scan barcode..."
-                           class="w-full rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-4 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition shadow-sm">
-                    <div x-show="searchQuery" @click="searchQuery = ''; filterProducts()" class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 hover:text-gray-600">
+                           class="w-full rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-16 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition shadow-sm">
+                    
+                    {{-- Clear button --}}
+                    <div x-show="searchQuery" @click="searchQuery = ''; filterProducts()" class="absolute right-10 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 hover:text-gray-600">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </div>
+
+                    {{-- Camera scanner button --}}
+                    <button type="button" @click="startCameraScanner()" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-blue-600 transition" title="Scan Barcode Kamera">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </button>
                 </div>
             </div>
 
@@ -115,11 +122,11 @@
                     <div class="flex items-center gap-3 rounded-xl bg-gray-50 px-3 py-2.5 group">
                         <div class="flex-1 min-w-0">
                             <p class="text-sm font-semibold text-gray-900 truncate" x-text="item.name"></p>
-                            <p class="text-xs text-gray-500" x-text="formatCurrency(item.price) + ' Ã— ' + item.qty"></p>
+                            <p class="text-xs text-gray-500" x-text="formatCurrency(item.price) + ' x ' + item.qty"></p>
                         </div>
                         <div class="flex items-center gap-1.5">
                             <button @click="updateQty(idx, -1)"
-                                    class="flex h-7 w-7 items-center justify-center rounded-lg bg-white border border-gray-200 text-gray-600 hover:bg-red-50 hover:border-red-200 hover:text-red-600 transition text-sm font-bold">âˆ’</button>
+                                    class="flex h-7 w-7 items-center justify-center rounded-lg bg-white border border-gray-200 text-gray-600 hover:bg-red-50 hover:border-red-200 hover:text-red-600 transition text-sm font-bold">-</button>
                             <span class="w-7 text-center text-sm font-bold text-gray-900" x-text="item.qty"></span>
                             <button @click="updateQty(idx, 1)"
                                     :disabled="item.qty >= item.maxStock"
@@ -193,7 +200,7 @@
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                         Tunai
                     </button>
-                    <button @click="paymentMethod = 'QRIS'"
+                    <button @click="paymentMethod = 'QRIS'; amountPaid = grandTotal; generateQrisQr()"
                             :class="paymentMethod === 'QRIS' ? 'bg-blue-600 text-white shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'"
                             class="flex-1 flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h2M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
@@ -263,9 +270,9 @@
 
                     {{-- Numpad --}}
                     <div class="grid grid-cols-3 gap-2 mb-4">
-                        <template x-for="key in ['1','2','3','4','5','6','7','8','9','00','0','âŒ«']" :key="key">
+                        <template x-for="key in ['1','2','3','4','5','6','7','8','9','00','0','⌫']" :key="key">
                             <button @click="numpadInput(key)"
-                                    :class="key === 'âŒ«' ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'"
+                                    :class="key === '⌫' ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'"
                                     class="rounded-xl py-3 text-lg font-semibold transition active:scale-95"
                                     x-text="key">
                             </button>
@@ -285,18 +292,12 @@
 
                 {{-- QRIS Mode --}}
                 <div x-show="paymentMethod === 'QRIS'" class="text-center">
-                    <div class="rounded-2xl bg-gray-50 border border-gray-200 p-6 mb-4 inline-block">
-                        <template x-if="qrisImagePath">
-                            <img :src="qrisImagePath" alt="QRIS" class="w-48 h-48 mx-auto object-contain">
-                        </template>
-                        <template x-if="!qrisImagePath">
-                            <div class="w-48 h-48 mx-auto flex flex-col items-center justify-center text-gray-400">
-                                <svg class="h-16 w-16 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h2M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
-                                <p class="text-sm">QR Code belum diatur</p>
-                            </div>
-                        </template>
+                    <div class="rounded-2xl bg-white border border-gray-100 p-6 mb-4 inline-block shadow-sm">
+                        <div id="qris-qrcode" class="mx-auto flex justify-center p-2 bg-white rounded-lg" style="min-width: 200px; min-height: 200px;"></div>
                     </div>
-                    <p class="text-sm text-gray-500">Scan QR code di atas untuk melakukan pembayaran</p>
+                    <p class="text-sm font-semibold text-gray-800">QRIS Dinamis Otomatis</p>
+                    <p class="text-xs text-gray-400 mt-1">Nominal pembayaran: <strong class="text-blue-600 text-sm" x-text="formatCurrency(grandTotal)"></strong></p>
+                    <p class="text-[11px] text-gray-500 mt-2">Scan QR code di atas untuk membayar jumlah pas</p>
                 </div>
             </div>
 
@@ -350,10 +351,89 @@
             </div>
         </div>
     </div>
+
+    {{-- ── CAMERA SCANNER MODAL ── --}}
+    <div x-show="showCameraScannerModal" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm" @click.self="stopCameraScanner()" style="display:none;">
+        <div class="relative w-full max-w-md rounded-2xl bg-white shadow-2xl p-6" @keydown.escape.window="stopCameraScanner()">
+            
+            {{-- Modal Header --}}
+            <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
+                <div class="flex items-center gap-2">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-900">Scan Barcode Kamera</h3>
+                        <p class="text-xs text-gray-500">Pindai barcode menggunakan kamera HP</p>
+                    </div>
+                </div>
+                <button @click="stopCameraScanner()" class="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            {{-- Scanner Viewport --}}
+            <div class="relative w-full aspect-square rounded-2xl bg-black overflow-hidden shadow-inner border border-gray-800 flex items-center justify-center">
+                {{-- html5-qrcode element --}}
+                <div id="pos-camera-reader" class="w-full h-full object-cover"></div>
+                
+                {{-- Green laser scanner line animation --}}
+                <div class="absolute inset-x-0 h-1 bg-green-500/80 shadow-[0_0_8px_rgba(34,197,94,0.8)] pointer-events-none animation-laser"></div>
+                
+                {{-- Target Box Overlay --}}
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div class="w-2/3 h-1/2 border-2 border-dashed border-white/50 rounded-xl relative shadow-[0_0_0_9999px_rgba(0,0,0,0.5)]">
+                        <div class="absolute -top-1 -left-1 w-4 h-4 border-t-4 border-l-4 border-green-500 rounded-tl-sm"></div>
+                        <div class="absolute -top-1 -right-1 w-4 h-4 border-t-4 border-r-4 border-green-500 rounded-tr-sm"></div>
+                        <div class="absolute -bottom-1 -left-1 w-4 h-4 border-b-4 border-l-4 border-green-500 rounded-bl-sm"></div>
+                        <div class="absolute -bottom-1 -right-1 w-4 h-4 border-b-4 border-r-4 border-green-500 rounded-br-sm"></div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Scanning Status / Message --}}
+            <div class="mt-4 text-center">
+                <template x-if="scannerStatus">
+                    <p class="text-xs font-semibold py-1.5 px-3 rounded-full inline-block"
+                       :class="scannerStatusType === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : (scannerStatusType === 'error' ? 'bg-red-50 text-red-700 border border-red-100' : 'bg-gray-100 text-gray-600')">
+                        <span x-text="scannerStatus"></span>
+                    </p>
+                </template>
+            </div>
+
+            <div class="mt-4 space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 mb-1">Pilih Kamera</label>
+                    <select id="pos-camera-select" class="w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500/20">
+                        <option value="">Mengambil kamera...</option>
+                    </select>
+                </div>
+                
+                <button @click="stopCameraScanner()" class="w-full rounded-xl bg-gray-100 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-200 transition">
+                    Tutup Kamera
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+    @keyframes laser {
+        0%, 100% { top: 10%; }
+        50% { top: 90%; }
+    }
+    .animation-laser {
+        position: absolute;
+        animation: laser 2s infinite linear;
+    }
+    </style>
 </div>
 @endsection
 
 @push('scripts')
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 function posApp() {
     return {
@@ -378,6 +458,12 @@ function posApp() {
         lastTransaction: null,
         settings: {},
         qrisImagePath: null,
+
+        // Camera Scanner State
+        showCameraScannerModal: false,
+        scannerStatus: '',
+        scannerStatusType: '',
+        posHtml5QrCode: null,
 
         // Barcode scanner detection
         barcodeBuffer: '',
@@ -485,29 +571,191 @@ function posApp() {
             this.filteredProducts = products;
         },
 
-        // Barcode Scanner Support
+        // Beep Generator using Web Audio API
+        playBeep() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.value = 1000; // 1000Hz beep
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.12); // duration 120ms
+            } catch (e) {
+                console.error('Audio beep failed:', e);
+            }
+        },
+
+        // Camera Scanner Support
+        async startCameraScanner() {
+            this.showCameraScannerModal = true;
+            this.scannerStatus = 'Mengakses kamera...';
+            this.scannerStatusType = 'info';
+            this.$nextTick(async () => {
+                try {
+                    if (typeof Html5Qrcode === 'undefined') {
+                        throw new Error('Pustaka pemindai (Html5Qrcode) gagal dimuat dari server. Silakan muat ulang halaman atau periksa koneksi internet Anda.');
+                    }
+                    const cameras = await Html5Qrcode.getCameras();
+                    const select = document.getElementById('pos-camera-select');
+                    if (select) {
+                        select.innerHTML = '';
+                        if (cameras && cameras.length > 0) {
+                            cameras.forEach((camera, i) => {
+                                const opt = document.createElement('option');
+                                opt.value = camera.id;
+                                opt.text = camera.label || `Kamera ${i + 1}`;
+                                select.appendChild(opt);
+                            });
+                            
+                            let selectedCameraId = cameras[0].id;
+                            const backCam = cameras.find(c => c.label.toLowerCase().includes('back') || c.label.toLowerCase().includes('rear') || c.label.toLowerCase().includes('environment'));
+                            if (backCam) {
+                                selectedCameraId = backCam.id;
+                                select.value = backCam.id;
+                            }
+                            
+                            select.onchange = async (e) => {
+                                await this.restartCameraScan(e.target.value);
+                            };
+                            
+                            await this.startCameraScan(selectedCameraId);
+                        } else {
+                            this.scannerStatus = 'Kamera tidak ditemukan.';
+                            this.scannerStatusType = 'error';
+                        }
+                    }
+                } catch (err) {
+                    console.error('Failed to get cameras:', err);
+                    this.scannerStatus = 'Gagal mengakses kamera: ' + err.message;
+                    this.scannerStatusType = 'error';
+                }
+            });
+        },
+
+        async startCameraScan(cameraId) {
+            if (this.posHtml5QrCode) {
+                await this.posHtml5QrCode.stop().catch(() => {});
+            }
+            this.posHtml5QrCode = new Html5Qrcode("pos-camera-reader");
+            this.scannerStatus = 'Arahkan kamera ke barcode';
+            this.scannerStatusType = 'info';
+            
+            await this.posHtml5QrCode.start(
+                cameraId,
+                {
+                    fps: 10,
+                    qrbox: { width: 280, height: 160 }
+                },
+                (decodedText) => {
+                    this.playBeep();
+                    this.handleCameraBarcodeScanned(decodedText);
+                },
+                () => {
+                    // error ignored
+                }
+            ).catch(err => {
+                this.scannerStatus = 'Gagal menyalakan scanner: ' + err.message;
+                this.scannerStatusType = 'error';
+            });
+        },
+
+        async restartCameraScan(cameraId) {
+            this.scannerStatus = 'Mengalihkan kamera...';
+            this.scannerStatusType = 'info';
+            try {
+                if (this.posHtml5QrCode) {
+                    await this.posHtml5QrCode.stop();
+                }
+                await this.startCameraScan(cameraId);
+            } catch (err) {
+                this.scannerStatus = 'Gagal mengalihkan kamera: ' + err.message;
+                this.scannerStatusType = 'error';
+            }
+        },
+
+        async stopCameraScanner() {
+            this.showCameraScannerModal = false;
+            if (this.posHtml5QrCode) {
+                try {
+                    await this.posHtml5QrCode.stop();
+                } catch (e) {}
+                this.posHtml5QrCode = null;
+            }
+        },
+
+        handleCameraBarcodeScanned(barcode) {
+            const product = this.allProducts.find(p => p.barcode === barcode);
+            if (product) {
+                this.addToCart(product);
+                this.scannerStatus = 'Berhasil: ' + product.name;
+                this.scannerStatusType = 'success';
+                setTimeout(() => {
+                    this.stopCameraScanner();
+                }, 1200);
+            } else {
+                this.scannerStatus = `Produk tidak ditemukan (${barcode})`;
+                this.scannerStatusType = 'error';
+            }
+        },
+
+        // Bluetooth HID Scanner Support
         setupBarcodeListener() {
+            let barcodeTimeout;
             document.addEventListener('keydown', (e) => {
-                // Don't intercept when typing in inputs
-                const tag = e.target.tagName;
-                if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+                // Ignore modifier keys
+                if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') {
+                    return;
+                }
 
                 const now = Date.now();
                 const timeDiff = now - this.lastKeyTime;
-
-                if (e.key === 'Enter' && this.barcodeBuffer.length >= 3) {
-                    // Barcode scan complete
-                    this.handleBarcodeScan(this.barcodeBuffer);
-                    this.barcodeBuffer = '';
-                    e.preventDefault();
-                } else if (timeDiff < 50) {
-                    // Rapid keypresses = barcode scanner
-                    this.barcodeBuffer += e.key;
-                } else {
-                    // Too slow = manual typing, reset buffer
-                    this.barcodeBuffer = e.key;
-                }
                 this.lastKeyTime = now;
+
+                if (e.key === 'Enter') {
+                    if (this.barcodeBuffer.length >= 3) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const scanned = this.barcodeBuffer;
+                        this.barcodeBuffer = '';
+                        clearTimeout(barcodeTimeout);
+                        
+                        this.playBeep();
+                        this.handleBarcodeScan(scanned);
+                        
+                        // Clear text from inputs typed by scanner
+                        if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
+                            if (document.activeElement.value.includes(scanned) || scanned.includes(document.activeElement.value)) {
+                                document.activeElement.value = '';
+                                document.activeElement.dispatchEvent(new Event('input', { bubbles: true }));
+                            }
+                        }
+                    }
+                    return;
+                }
+
+                if (e.key.length === 1) {
+                    if (this.barcodeBuffer.length === 0 || timeDiff < 50) {
+                        this.barcodeBuffer += e.key;
+                        
+                        clearTimeout(barcodeTimeout);
+                        barcodeTimeout = setTimeout(() => {
+                            this.barcodeBuffer = '';
+                        }, 100);
+                    } else {
+                        this.barcodeBuffer = e.key;
+                        clearTimeout(barcodeTimeout);
+                        barcodeTimeout = setTimeout(() => {
+                            this.barcodeBuffer = '';
+                        }, 100);
+                    }
+                }
             });
         },
 
@@ -600,6 +848,58 @@ function posApp() {
             this.promoMessage = '';
         },
 
+        // Dynamic QRIS Generators
+        crc16(data) {
+            let crc = 0xFFFF;
+            for (let i = 0; i < data.length; i++) {
+                crc = crc ^ (data.charCodeAt(i) << 8);
+                for (let j = 0; j < 8; j++) {
+                    if ((crc & 0x8000) !== 0) {
+                        crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+                    } else {
+                        crc = (crc << 1) & 0xFFFF;
+                    }
+                }
+            }
+            return crc;
+        },
+
+        buildDynamicQris(staticQris, amount) {
+            let qris = staticQris.replace("010211", "010212");
+            qris = qris.slice(0, -8);
+            
+            const amountStr = amount.toString();
+            const tag54 = "54" + amountStr.length.toString().padStart(2, '0') + amountStr;
+            
+            qris = qris.replace("5303360", "5303360" + tag54);
+            
+            const withCrcTag = qris + "6304";
+            const crcVal = this.crc16(withCrcTag);
+            const crcHex = crcVal.toString(16).toUpperCase().padStart(4, '0');
+            return withCrcTag + crcHex;
+        },
+
+        generateQrisQr() {
+            this.$nextTick(() => {
+                const container = document.getElementById("qris-qrcode");
+                if (!container) return;
+                container.innerHTML = "";
+                
+                const total = this.grandTotal;
+                const staticQris = "00020101021126610014COM.GO-JEK.WWW01189360091431361421570210G1361421570303UMI51440014ID.CO.QRIS.WWW0215ID10254543211970303UMI5204899953033605802ID5924cacaz store, digital hub6006Kediri61056417262070703A0163042ECE";
+                const dynamicQris = this.buildDynamicQris(staticQris, total);
+                
+                new QRCode(container, {
+                    text: dynamicQris,
+                    width: 200,
+                    height: 200,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            });
+        },
+
         // Payment
         openPaymentModal() {
             if (this.cart.length === 0) return;
@@ -607,12 +907,13 @@ function posApp() {
             this.amountPaidStr = '';
             if (this.paymentMethod === 'QRIS') {
                 this.amountPaid = this.grandTotal;
+                this.generateQrisQr();
             }
             this.showPaymentModal = true;
         },
 
         numpadInput(key) {
-            if (key === 'âŒ«') {
+            if (key === '⌫') {
                 this.amountPaidStr = this.amountPaidStr.slice(0, -1);
             } else {
                 this.amountPaidStr += key;
@@ -684,7 +985,7 @@ function posApp() {
             this.amountPaidStr = '';
             this.searchQuery = '';
             this.activeCategory = 'all';
-            this.loadProducts(); // Reload products to get updated stock
+            this.loadProducts();
         },
 
         // Formatting

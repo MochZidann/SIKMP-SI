@@ -88,84 +88,101 @@ class SyncController extends Controller
             $dataList = [$dataList];
         }
 
-        $savedImagePath = null;
+        $results = [];
 
-        foreach ($dataList as $data) {
-            $id = $data['id'] ?? null;
-            $barcode = $data['barcode'] ?? null;
-            $name = $data['name'] ?? '';
+        DB::beginTransaction();
+        try {
+            foreach ($dataList as $data) {
+                $id = $data['id'] ?? null;
+                $barcode = $data['barcode'] ?? null;
+                $name = $data['name'] ?? '';
 
-            $product = null;
-            if ($id) {
-                $product = Product::find($id);
-            }
-            if (!$product && !empty($barcode)) {
-                $product = Product::where('barcode', $barcode)->first();
-            }
-            if (!$product && !empty($name)) {
-                $product = Product::where('name', $name)->first();
-            }
-            if (!$product) {
-                $product = new Product();
-            }
+                $product = null;
+                if (!empty($barcode)) {
+                    $product = Product::where('barcode', $barcode)->first();
+                }
+                if (!$product && !empty($name)) {
+                    $product = Product::where('name', $name)->first();
+                }
+                if (!$product && $id) {
+                    $product = Product::find($id);
+                }
+                if (!$product) {
+                    $product = new Product();
+                }
 
-            if ($id) $product->id = $id;
-            $product->barcode = $barcode ?? $product->barcode ?? null;
-            $product->name = $name ?: ($product->name ?? '');
-            $product->category = $data['category'] ?? $product->category ?? '';
-            $product->price = $data['price'] ?? $product->price ?? 0;
-            $product->stock = $data['stock'] ?? $product->stock ?? 0;
-            $product->minimumStock = $data['minimum_stock'] ?? $data['minimumStock'] ?? $product->minimumStock ?? 0;
-            $product->expiredDateEpochMs = $data['expired_date_epoch_ms'] ?? $data['expiredDateEpochMs'] ?? $product->expiredDateEpochMs ?? null;
+                $product->barcode = $barcode ?: $product->barcode;
+                $product->name = $name ?: $product->name;
+                
+                // Set category and category_id
+                $categoryName = $data['category'] ?? $product->category ?? '';
+                $product->category = $categoryName;
+                if (!empty($categoryName)) {
+                    $cat = Category::firstOrCreate([
+                        'name' => $categoryName
+                    ], [
+                        'createdAtEpochMs' => (int)(microtime(true) * 1000),
+                        'isSynced' => false
+                    ]);
+                    $product->category_id = $cat->id;
+                } else {
+                    $product->category_id = null;
+                }
 
-            // Handle image: prefer Base64 upload, otherwise keep existing path
-            $base64 = $data['imageBase64'] ?? $data['image_base64'] ?? null;
-            if (!empty($base64)) {
-                try {
-                    $imageDecoded = base64_decode($base64);
-                    if ($imageDecoded !== false && strlen($imageDecoded) > 0) {
-                        // Delete old image if exists
-                        if ($product->imagePath && \Illuminate\Support\Facades\Storage::disk('public')->exists($product->imagePath)) {
-                            \Illuminate\Support\Facades\Storage::disk('public')->delete($product->imagePath);
+                $product->price = $data['price'] ?? $product->price ?? 0;
+                $product->stock = $data['stock'] ?? $product->stock ?? 0;
+                $product->minimumStock = $data['minimum_stock'] ?? $data['minimumStock'] ?? $product->minimumStock ?? 0;
+                $product->expiredDateEpochMs = $data['expired_date_epoch_ms'] ?? $data['expiredDateEpochMs'] ?? $product->expiredDateEpochMs ?? null;
+
+                // Handle image: prefer Base64 upload, otherwise keep existing path
+                $base64 = $data['imageBase64'] ?? $data['image_base64'] ?? null;
+                if (!empty($base64)) {
+                    try {
+                        $imageDecoded = base64_decode($base64);
+                        if ($imageDecoded !== false && strlen($imageDecoded) > 0) {
+                            // Delete old image if exists
+                            if ($product->imagePath && \Illuminate\Support\Facades\Storage::disk('public')->exists($product->imagePath)) {
+                                \Illuminate\Support\Facades\Storage::disk('public')->delete($product->imagePath);
+                            }
+                            $fileName = 'products/' . ($product->id ?? uniqid()) . '_' . time() . '.jpg';
+                            \Illuminate\Support\Facades\Storage::disk('public')->put($fileName, $imageDecoded);
+                            $product->imagePath = $fileName;
                         }
-                        $fileName = 'products/' . ($id ?? uniqid()) . '_' . time() . '.jpg';
-                        \Illuminate\Support\Facades\Storage::disk('public')->put($fileName, $imageDecoded);
-                        $product->imagePath = $fileName;
-                        $savedImagePath = $fileName;
+                    } catch (\Exception $e) {
+                        \Illuminate\Support\Facades\Log::error("Failed to decode sync image: " . $e->getMessage());
                     }
-                } catch (\Exception $e) {
-                    \Illuminate\Support\Facades\Log::error("Failed to decode sync image: " . $e->getMessage());
+                } elseif (isset($data['image_path']) || isset($data['imagePath'])) {
+                    $clientImagePath = $data['image_path'] ?? $data['imagePath'] ?? null;
+                    if ($clientImagePath
+                        && !str_starts_with($clientImagePath, '/')
+                        && !str_starts_with($clientImagePath, 'http')
+                        && $clientImagePath !== 'null'
+                    ) {
+                        $product->imagePath = $clientImagePath;
+                    }
                 }
-            } elseif (isset($data['image_path']) || isset($data['imagePath'])) {
-                $clientImagePath = $data['image_path'] ?? $data['imagePath'] ?? null;
-                // Only accept relative paths from client (not local Android paths starting with '/')
-                // and not full URLs (we manage URL construction ourselves)
-                if ($clientImagePath
-                    && !str_starts_with($clientImagePath, '/')
-                    && !str_starts_with($clientImagePath, 'http')
-                    && $clientImagePath !== 'null'
-                ) {
-                    $product->imagePath = $clientImagePath;
-                    $savedImagePath = $clientImagePath;
-                }
-                // If null/empty/android-path, preserve whatever is already on the server
+
+                $product->purchasePrice = $data['purchase_price'] ?? $data['purchasePrice'] ?? $product->purchasePrice ?? 0;
+                $product->createdAtEpochMs = $data['created_at_epoch_ms'] ?? $data['createdAtEpochMs'] ?? $product->createdAtEpochMs ?? (int)(microtime(true) * 1000);
+                $product->save();
+
+                $results[] = [
+                    'local_id' => $id,
+                    'server_id' => $product->id,
+                    'image_path' => $product->imagePath,
+                    'image_url' => $product->imagePath ? asset('storage/' . $product->imagePath) : null
+                ];
             }
-
-            $product->purchasePrice = $data['purchase_price'] ?? $data['purchasePrice'] ?? $product->purchasePrice ?? 0;
-            $product->createdAtEpochMs = $data['created_at_epoch_ms'] ?? $data['createdAtEpochMs'] ?? $product->createdAtEpochMs ?? (int)(microtime(true) * 1000);
-            $product->save();
-        }
-
-        // Return the saved image path so mobile can update its local record
-        $imageUrl = null;
-        if ($savedImagePath) {
-            $imageUrl = asset('storage/' . $savedImagePath);
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Illuminate\Support\Facades\Log::error("syncProducts error: " . $e->getMessage());
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
         }
 
         return response()->json([
-            'status'     => 'success',
-            'image_path' => $savedImagePath,   // relative path (e.g. products/123_xxx.jpg)
-            'image_url'  => $imageUrl,          // full URL for display
+            'status' => 'success',
+            'results' => $results
         ]);
     }
 
@@ -330,14 +347,16 @@ class SyncController extends Controller
         return response()->json(['status' => 'success']);
     }
 
-    // 9. Sinkronisasi Categories (was empty — now saves to DB)
+    // 9. Sinkronisasi Categories
     public function syncCategories(Request $request)
     {
         $dataList = $request->json()->all();
 
         if (empty($dataList)) {
-            return response()->json(['status' => 'success']);
+            return response()->json(['status' => 'success', 'results' => []]);
         }
+
+        $results = [];
 
         DB::beginTransaction();
         try {
@@ -347,23 +366,25 @@ class SyncController extends Controller
 
                 if (empty($name)) continue;
 
-                // Look up by id first, then by name
-                $category = null;
-                if ($id) {
+                $category = Category::where('name', $name)->first();
+                if (!$category && $id) {
                     $category = Category::find($id);
-                }
-                if (!$category) {
-                    $category = Category::where('name', $name)->first();
                 }
                 if (!$category) {
                     $category = new Category();
                 }
 
-                if ($id) $category->id = $id;
                 $category->name = $name;
                 $category->isSynced = true;
                 $category->createdAtEpochMs = $data['created_at_epoch_ms'] ?? $data['createdAtEpochMs'] ?? (int)(microtime(true) * 1000);
                 $category->save();
+
+                $results[] = [
+                    'local_id' => $id,
+                    'server_id' => $category->id,
+                    'name' => $category->name,
+                    'createdAtEpochMs' => $category->createdAtEpochMs
+                ];
             }
             DB::commit();
         } catch (\Exception $e) {
@@ -372,7 +393,10 @@ class SyncController extends Controller
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
         }
 
-        return response()->json(['status' => 'success']);
+        return response()->json([
+            'status' => 'success',
+            'results' => $results
+        ]);
     }
 
     // 10. Hapus User
@@ -408,7 +432,15 @@ class SyncController extends Controller
     // 14. Hapus Category
     public function deleteCategory($name)
     {
-        Category::where('name', $name)->delete();
+        $decodedName = urldecode($name);
+        
+        // Clean related products
+        Product::where('category', $decodedName)->update([
+            'category' => '',
+            'category_id' => null
+        ]);
+        
+        Category::where('name', $decodedName)->delete();
         return response()->json(['status' => 'success']);
     }
 

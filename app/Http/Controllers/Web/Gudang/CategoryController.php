@@ -14,6 +14,20 @@ class CategoryController extends Controller
     {
         $search = $request->input('search');
 
+        // Repair database: match products to categories if category_id is null
+        Product::whereNull('category_id')
+            ->whereNotNull('category')
+            ->where('category', '!=', '')
+            ->each(function ($product) {
+                $cat = Category::firstOrCreate([
+                    'name' => $product->category
+                ], [
+                    'createdAtEpochMs' => (int)(microtime(true) * 1000),
+                    'isSynced' => false
+                ]);
+                $product->update(['category_id' => $cat->id]);
+            });
+
         $categories = Category::query()
             ->when($search, fn($q) => $q->where('name', 'like', "%{$search}%"))
             ->withCount('products')
