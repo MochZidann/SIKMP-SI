@@ -15,14 +15,15 @@ WORKDIR /var/www/html
 # 4. Copy file untuk Composer & Install
 COPY composer.json composer.lock ./
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-RUN composer install --no-dev --optimize-autoloader --no-interaction
 
-# 5. Copy file untuk NPM & Build Frontend
-COPY package.json package-lock.json ./
-RUN npm install && npm run build
+# TAMBAHKAN --no-scripts agar artisan tidak dipanggil saat install library
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
 
-# 6. Copy seluruh source code project
+# 5. BARU copy seluruh source code project
 COPY . .
+
+# 6. Sekarang jalankan script artisan secara manual setelah file ada
+RUN php artisan package:discover --ansi
 
 # 7. Setting permission & Apache
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
