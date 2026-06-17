@@ -70,6 +70,9 @@ rm -f /etc/nginx/sites-enabled/* /etc/nginx/sites-available/* 2>/dev/null || tru
 # Nonaktifkan include sites-enabled di nginx.conf secara total untuk mencegah konflik default server
 if [ -f /etc/nginx/nginx.conf ]; then
     sed -i '/sites-enabled/s/^/#/' /etc/nginx/nginx.conf
+    # Ubah user nginx ke root agar tidak ada isu permission ke stdout/stderr dan socket
+    sed -i 's/user www-data;/user root;/g' /etc/nginx/nginx.conf
+    sed -i 's/user nginx;/user root;/g' /etc/nginx/nginx.conf
 fi
 
 # Pastikan nginx config valid sebelum start
