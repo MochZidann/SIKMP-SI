@@ -1,7 +1,7 @@
 # 1. Gunakan PHP 8.3
 FROM php:8.3-apache
 
-# 2. Install dependencies & Node.js (digabung biar efisien)
+# 2. Install dependencies & Node.js
 RUN apt-get update && apt-get install -y \
     libzip-dev libpng-dev zip unzip git \
     && curl -sL https://deb.nodesource.com/setup_20.x | bash - \
@@ -12,23 +12,27 @@ RUN apt-get update && apt-get install -y \
 # 3. Setup Working Directory
 WORKDIR /var/www/html
 
-# 4. Copy file untuk Composer & Install
+# 4. Copy file untuk Composer DULU
 COPY composer.json composer.lock ./
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# TAMBAHKAN --no-scripts agar artisan tidak dipanggil saat install library
+# PENTING: Tambahkan --no-scripts agar artisan TIDAK dipanggil dulu
+ENV COMPOSER_ALLOW_SUPERUSER=1
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
 
-# 5. BARU copy seluruh source code project
+# 5. BARU copy seluruh source code project (di sini file artisan bakal masuk)
 COPY . .
 
-# 6. Sekarang jalankan script artisan secara manual setelah file ada
+# 6. Sekarang baru jalankan script artisan secara manual
 RUN php artisan package:discover --ansi
 
-# 7. Setting permission & Apache
+# 7. Build Frontend
+COPY package.json package-lock.json ./
+RUN npm install && npm run build
+
+# 8. Permission
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 RUN sed -i 's|/var/www/html|/var/www/html/public|g' /etc/apache2/sites-available/000-default.conf
 RUN a2enmod rewrite
 
-# Expose port 80
 EXPOSE 80
