@@ -47,13 +47,13 @@ chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache 2
 echo "[6/6] Starting PHP-FPM + Nginx..."
 php-fpm -D
 
-# Tunggu sampai socket benar-benar ada (max 10 detik)
+# Tunggu sampai PHP-FPM siap menerima koneksi di port 9000 (max 10 detik)
 for i in $(seq 1 10); do
-    if [ -S /var/run/php/php8.3-fpm.sock ]; then
-        echo "PHP-FPM socket ready!"
+    if php -r "@fsockopen('127.0.0.1', 9000) ? exit(0) : exit(1);" 2>/dev/null; then
+        echo "PHP-FPM is ready on port 9000!"
         break
     fi
-    echo "Waiting for PHP-FPM socket... ($i/10)"
+    echo "Waiting for PHP-FPM... ($i/10)"
     sleep 1
 done
 
