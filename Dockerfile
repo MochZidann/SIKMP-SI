@@ -16,7 +16,9 @@ COPY . .
 # Install composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
+RUN composer update --no-interaction --optimize-autoloader
 RUN composer install --no-dev --optimize-autoloader --no-interaction
+
 # Setting permission
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
