@@ -55,7 +55,7 @@ RUN rm -f /etc/nginx/sites-enabled/default /etc/nginx/sites-available/default
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 
 # ----- PHP-FPM config -----
-COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/zz-laravel.conf
+COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/www.conf
 
 # ----- PHP OPcache -----
 COPY docker/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
