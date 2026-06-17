@@ -73,6 +73,9 @@ if [ -f /etc/nginx/nginx.conf ]; then
 fi
 
 # Pastikan nginx config valid sebelum start
+echo "=== ACTIVE NGINX CONFIG ==="
+cat /etc/nginx/conf.d/default.conf
+echo "==========================="
 nginx -t
 
 # Start nginx di foreground
