@@ -7,12 +7,34 @@ echo "=== [STARTUP] Laravel Boot Sequence ==="
 mkdir -p /var/run/php
 chown -R www-data:www-data /var/run/php
 
-# 1. Generate APP_KEY jika belum ada
-if [ -z "$APP_KEY" ]; then
-    echo "[1/6] Generating APP_KEY..."
-    php artisan key:generate --force
+# 1. Validate or Generate APP_KEY
+echo "[1/6] Checking APP_KEY..."
+VALID_KEY=$(php -r "
+    \$key = getenv('APP_KEY');
+    if (!\$key) {
+        exit(1);
+    }
+    if (strpos(\$key, 'base64:') === 0) {
+        \$key = base64_decode(substr(\$key, 7));
+    }
+    if (strlen(\$key) === 32) {
+        exit(0);
+    }
+    exit(1);
+" 2>/dev/null && echo "VALID" || echo "INVALID")
+
+if [ "$VALID_KEY" = "INVALID" ]; then
+    echo "APP_KEY is missing or invalid. Generating a new valid key..."
+    NEW_KEY=$(php artisan key:generate --show --no-interaction)
+    export APP_KEY="$NEW_KEY"
+    echo "=========================================================="
+    echo "ATTENTION: A new APP_KEY has been generated for this boot:"
+    echo "$NEW_KEY"
+    echo "To make this permanent, please copy-paste it into your"
+    echo "Railway Dashboard > Variables tab under APP_KEY"
+    echo "=========================================================="
 else
-    echo "[1/6] APP_KEY sudah ada. Skip."
+    echo "APP_KEY is valid. Skip."
 fi
 
 # 2. Migrasi database
