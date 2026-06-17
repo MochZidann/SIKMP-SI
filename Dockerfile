@@ -50,7 +50,9 @@ RUN mkdir -p storage/framework/{sessions,views,cache} \
     && chmod -R 775 storage bootstrap/cache
 
 # ----- Nginx config -----
-COPY docker/nginx.conf /etc/nginx/sites-available/default
+# Hapus default config lama, copy ke conf.d (lebih reliable di Docker)
+RUN rm -f /etc/nginx/sites-enabled/default /etc/nginx/sites-available/default
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 
 # ----- PHP-FPM config -----
 COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/zz-laravel.conf
