@@ -16,7 +16,17 @@ else
 fi
 
 # 2. Migrasi database
-echo "[2/6] Running migrations..."
+echo "[2/6] Checking database connection..."
+for i in $(seq 1 30); do
+    if php -r "require 'vendor/autoload.php'; \$app = require_once 'bootstrap/app.php'; \$kernel = \$app->make('Illuminate\Contracts\Console\Kernel'); \$kernel->bootstrap(); try { \Illuminate\Support\Facades\DB::connection()->getPdo(); exit(0); } catch (\Exception \$e) { exit(1); }" 2>/dev/null; then
+        echo "Database connection established!"
+        break
+    fi
+    echo "Database not ready yet, retrying in 2 seconds... ($i/30)"
+    sleep 2
+done
+
+echo "Running migrations..."
 php artisan migrate --force --no-interaction
 
 # 3. Storage symlink
@@ -46,6 +56,21 @@ for i in $(seq 1 10); do
     echo "Waiting for PHP-FPM socket... ($i/10)"
     sleep 1
 done
+
+# Set default port to 80 jika PORT environment variable tidak diset oleh Railway
+export PORT=${PORT:-80}
+
+# Ganti port 80 ke dynamic PORT di konfigurasi Nginx agar Railway bisa melakukan routing & passing health check
+sed -i "s/listen 80/listen ${PORT}/g" /etc/nginx/conf.d/default.conf
+
+# Hapus default config Nginx bawaan jika ada untuk menghindari konflik default server
+rm -f /etc/nginx/sites-enabled/default /etc/nginx/sites-available/default 2>/dev/null || true
+rm -f /etc/nginx/sites-enabled/* /etc/nginx/sites-available/* 2>/dev/null || true
+
+# Nonaktifkan include sites-enabled di nginx.conf secara total untuk mencegah konflik default server
+if [ -f /etc/nginx/nginx.conf ]; then
+    sed -i '/sites-enabled/s/^/#/' /etc/nginx/nginx.conf
+fi
 
 # Pastikan nginx config valid sebelum start
 nginx -t
