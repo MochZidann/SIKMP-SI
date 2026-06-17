@@ -84,6 +84,12 @@ export PORT=${PORT:-80}
 
 # Ganti port 80 ke dynamic PORT di konfigurasi Nginx agar Railway bisa melakukan routing & passing health check
 sed -i "s/listen 80/listen ${PORT}/g" /etc/nginx/conf.d/default.conf
+sed -i "s/listen \[::\]:80/listen \[::\]:${PORT}/g" /etc/nginx/conf.d/default.conf
+
+# Jika PORT bukan 80, tambahkan juga port 80 sebagai fallback listener (menghindari 502 jika Railway Edge Proxy memakai port 80)
+if [ "${PORT}" != "80" ]; then
+    sed -i "/listen ${PORT} default_server;/a \    listen 80;\n    listen [::]:80;" /etc/nginx/conf.d/default.conf
+fi
 
 # Hapus default config Nginx bawaan jika ada untuk menghindari konflik default server
 rm -f /etc/nginx/sites-enabled/default /etc/nginx/sites-available/default 2>/dev/null || true
