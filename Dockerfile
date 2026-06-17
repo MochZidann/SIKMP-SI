@@ -54,6 +54,10 @@ RUN mkdir -p storage/framework/{sessions,views,cache} \
 RUN rm -f /etc/nginx/sites-enabled/default /etc/nginx/sites-available/default
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 
+# Redirect Nginx logs to stdout/stderr for Railway console capturing
+RUN ln -sf /dev/stdout /var/log/nginx/access.log && ln -sf /dev/stderr /var/log/nginx/error.log
+
+
 # ----- PHP-FPM config -----
 COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/www.conf
 
