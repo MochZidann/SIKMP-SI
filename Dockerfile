@@ -21,10 +21,15 @@ RUN apt-get update && apt-get install -y \
     && docker-php-ext-install zip pdo_mysql gd opcache \
     && rm -rf /var/lib/apt/lists/*
 
-# ----- Fix Apache MPM conflict (the root cause of the Railway error) -----
-# Disable ALL MPM modules first, then explicitly enable only prefork
-RUN a2dismod mpm_event mpm_worker mpm_prefork 2>/dev/null || true \
-    && a2enmod mpm_prefork \
+# ----- Fix Apache MPM conflict -----
+# Hapus SEMUA symlink mpm dari mods-enabled, baru buat ulang cuma mpm_prefork
+# Cara ini lebih reliable daripada a2dismod di Docker
+RUN rm -f /etc/apache2/mods-enabled/mpm_*.load \
+          /etc/apache2/mods-enabled/mpm_*.conf \
+    && ln -sf /etc/apache2/mods-available/mpm_prefork.load \
+              /etc/apache2/mods-enabled/mpm_prefork.load \
+    && ln -sf /etc/apache2/mods-available/mpm_prefork.conf \
+              /etc/apache2/mods-enabled/mpm_prefork.conf \
     && a2enmod rewrite headers
 
 # ----- Apache virtual host config -----
