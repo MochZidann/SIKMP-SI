@@ -5,3 +5,27 @@ node_modules
 storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*
+
+# Dependency folders
+/vendor
+/node_modules
+
+# Environment & Config
+.env
+.env.backup
+
+# Git
+.git
+.gitignore
+
+# Laravel Cache & Temp Files
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/logs/*
+/bootstrap/cache/*
+
+# Local Development tools
+/public/hot
+/public/storage
+*.log
