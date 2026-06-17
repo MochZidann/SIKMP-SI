@@ -30,10 +30,17 @@ RUN php artisan package:discover --ansi
 COPY package.json package-lock.json ./
 RUN npm install && npm run build
 
-# 8. Permission
+# ... (setelah bagian NPM build)
+
+# FIX MPM CONFLICT
+RUN a2dismod mpm_event mpm_worker && a2enmod mpm_prefork
+
+# Permission & Apache
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 RUN sed -i 's|/var/www/html|/var/www/html/public|g' /etc/apache2/sites-available/000-default.conf
 RUN a2enmod rewrite
-RUN a2dismod mpm_event mpm_worker && a2enmod mpm_prefork
 
 EXPOSE 80
+
+# Pastikan Apache jalan di foreground
+CMD ["apache2-foreground"]
