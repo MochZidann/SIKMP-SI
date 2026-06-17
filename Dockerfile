@@ -1,46 +1,69 @@
-# 1. Gunakan PHP 8.3
+# ============================================================
+# Stage 1: Build frontend assets
+# ============================================================
+FROM node:20-alpine AS frontend
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# ============================================================
+# Stage 2: PHP + Apache production image
+# ============================================================
 FROM php:8.3-apache
 
-# 2. Install dependencies & Node.js
+# ----- System dependencies -----
 RUN apt-get update && apt-get install -y \
-    libzip-dev libpng-dev zip unzip git \
-    && curl -sL https://deb.nodesource.com/setup_20.x | bash - \
-    && apt-get install -y nodejs \
-    && docker-php-ext-install zip pdo_mysql gd \
+    libzip-dev libpng-dev libjpeg-dev libwebp-dev \
+    zip unzip git curl \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install zip pdo_mysql gd opcache \
     && rm -rf /var/lib/apt/lists/*
 
-# 3. Setup Working Directory
+# ----- Fix Apache MPM conflict (the root cause of the Railway error) -----
+# Disable ALL MPM modules first, then explicitly enable only prefork
+RUN a2dismod mpm_event mpm_worker mpm_prefork 2>/dev/null || true \
+    && a2enmod mpm_prefork \
+    && a2enmod rewrite headers
+
+# ----- Apache virtual host config -----
+COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
+
+# ----- Composer -----
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# ----- Working directory -----
 WORKDIR /var/www/html
 
-# 4. Copy file untuk Composer DULU
+# ----- Install PHP dependencies -----
 COPY composer.json composer.lock ./
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
-# PENTING: Tambahkan --no-scripts agar artisan TIDAK dipanggil dulu
 ENV COMPOSER_ALLOW_SUPERUSER=1
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts --no-progress
 
-# 5. BARU copy seluruh source code project (di sini file artisan bakal masuk)
+# ----- Copy application source -----
 COPY . .
 
-# 6. Sekarang baru jalankan script artisan secara manual
-RUN php artisan package:discover --ansi
+# ----- Copy compiled frontend assets from stage 1 -----
+COPY --from=frontend /app/public/build ./public/build
 
-# 7. Build Frontend
-COPY package.json package-lock.json ./
-RUN npm install && npm run build
+# ----- Run Composer post-install scripts (package:discover etc.) -----
+RUN composer run-script post-autoload-dump
 
-# ... (setelah bagian NPM build)
+# ----- Storage directory setup -----
+RUN mkdir -p storage/framework/{sessions,views,cache} \
+    storage/logs \
+    bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
 
-# FIX MPM CONFLICT
-RUN a2dismod mpm_event mpm_worker && a2enmod mpm_prefork
+# ----- PHP OPcache config for production -----
+COPY docker/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
 
-# Permission & Apache
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
-RUN sed -i 's|/var/www/html|/var/www/html/public|g' /etc/apache2/sites-available/000-default.conf
-RUN a2enmod rewrite
+# ----- Startup script -----
+COPY docker/start.sh /usr/local/bin/start.sh
+RUN chmod +x /usr/local/bin/start.sh
 
 EXPOSE 80
 
-# Pastikan Apache jalan di foreground
-CMD ["apache2-foreground"]
+CMD ["/usr/local/bin/start.sh"]

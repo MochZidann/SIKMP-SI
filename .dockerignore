@@ -1,31 +1,42 @@
-vendor
-node_modules
-.git
-.env
-storage/framework/cache/*
-storage/framework/sessions/*
-storage/framework/views/*
-
-# Dependency folders
-/vendor
-/node_modules
-
-# Environment & Config
-.env
-.env.backup
-
 # Git
 .git
 .gitignore
+.gitattributes
 
-# Laravel Cache & Temp Files
+# Environment (set these via Railway Variables)
+.env
+.env.backup
+.env.*.local
+
+# Local dev tools
+/public/hot
+/public/storage
+
+# Dependency folders (rebuilt in Docker)
+/vendor
+/node_modules
+
+# Laravel runtime cache (rebuilt in startup script)
 /storage/framework/cache/*
 /storage/framework/sessions/*
 /storage/framework/views/*
 /storage/logs/*
 /bootstrap/cache/*
 
-# Local Development tools
-/public/hot
-/public/storage
+# Build artifacts already handled by multi-stage
+/public/build
+
+# Project scratch & local-only files
+/scratch
+
+# Test files
+/tests
+phpunit.xml
+.phpunit.result.cache
+
+# Dev/editor config
+.editorconfig
+.vscode
+.npmrc
+
 *.log
