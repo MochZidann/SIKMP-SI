@@ -27,13 +27,23 @@ class ReportController extends Controller
             ->where('createdAtEpochMs', '<=', $endMs);
 
         // Summary stats
-        $totalRevenue      = (clone $query)->sum('total');
+        $totalRevenue      = (clone $query)->sum('total');       // Omset = Qty x Harga Jual
         $totalTransactions = (clone $query)->count();
         $totalDiscount     = (clone $query)->sum('discount');
         $totalTax          = (clone $query)->sum('tax');
         $totalSubtotal     = (clone $query)->sum('subtotal');
-        $labaKotor         = max(0, $totalSubtotal - $totalDiscount);
-        $avgTransaction    = $totalTransactions > 0 ? (int)($totalRevenue / $totalTransactions) : 0;
+
+        // HPP = SUM(quantity x purchasePrice) dari semua item yang terjual di periode ini
+        $saleIds = (clone $query)->pluck('id');
+        $totalHpp = DB::table('sale_items')
+            ->join('products', 'sale_items.productId', '=', 'products.id')
+            ->whereIn('sale_items.saleId', $saleIds)
+            ->sum(DB::raw('sale_items.quantity * products.purchasePrice'));
+
+        // Laba Kotor = Omset - HPP - Diskon
+        $labaKotor = max(0, $totalRevenue - $totalHpp - $totalDiscount);
+
+        $avgTransaction = $totalTransactions > 0 ? (int)($totalRevenue / $totalTransactions) : 0;
 
         // Paginated list
         $sales = (clone $query)->orderByDesc('createdAtEpochMs')->paginate(15);
@@ -45,6 +55,7 @@ class ReportController extends Controller
             'totalTransactions',
             'totalDiscount',
             'totalTax',
+            'totalHpp',
             'labaKotor',
             'dateFrom',
             'dateTo'
@@ -109,8 +120,15 @@ class ReportController extends Controller
         $totalTransactions = $sales->count();
         $totalDiscount     = $sales->sum('discount');
         $totalTax          = $sales->sum('tax');
-        $totalSubtotal     = $sales->sum('subtotal');
-        $labaKotor         = max(0, $totalSubtotal - $totalDiscount);
+
+        // HPP untuk PDF
+        $saleIds  = $sales->pluck('id');
+        $totalHpp = DB::table('sale_items')
+            ->join('products', 'sale_items.productId', '=', 'products.id')
+            ->whereIn('sale_items.saleId', $saleIds)
+            ->sum(DB::raw('sale_items.quantity * products.purchasePrice'));
+
+        $labaKotor = max(0, $totalRevenue - $totalHpp - $totalDiscount);
 
         $settings = Setting::query()->first();
 
@@ -120,6 +138,7 @@ class ReportController extends Controller
             'totalTransactions',
             'totalDiscount',
             'totalTax',
+            'totalHpp',
             'labaKotor',
             'dateFrom',
             'dateTo',

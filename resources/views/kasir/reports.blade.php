@@ -69,60 +69,79 @@
         </form>
     </div>
 
-    {{-- Summary KPIs --}}
-    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {{-- Revenue --}}
-        <div class="rounded-2xl bg-white border border-gray-100 p-5 shadow-sm flex items-center justify-between">
-            <div>
-                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Omset</p>
-                <p class="mt-2 text-xl font-bold text-gray-900">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</p>
-            </div>
-            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-            </div>
-        </div>
+    {{-- Summary KPIs: urutan alur logika finansial kiri → kanan --}}
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-5">
 
-        {{-- Transactions Count --}}
+        {{-- 1. Transaksi Sukses --}}
         <div class="rounded-2xl bg-white border border-gray-100 p-5 shadow-sm flex items-center justify-between">
             <div>
                 <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Transaksi Sukses</p>
                 <p class="mt-2 text-xl font-bold text-gray-900">{{ number_format($totalTransactions) }}</p>
+                <p class="mt-1 text-xs text-gray-400">transaksi</p>
             </div>
-            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 shrink-0">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
                 </svg>
             </div>
         </div>
 
-        {{-- Average basket --}}
-        {{-- Laba Kotor --}}
+        {{-- 2. Total Omset (Pendapatan Kotor) --}}
         <div class="rounded-2xl bg-white border border-gray-100 p-5 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Laba Kotor</p>
-                <p class="mt-2 text-xl font-bold text-emerald-600">Rp {{ number_format($labaKotor, 0, ',', '.') }}</p>
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Omset</p>
+                <p class="mt-2 text-xl font-bold text-gray-900">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</p>
+                <p class="mt-1 text-xs text-gray-400">Qty × Harga Jual</p>
             </div>
-            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 shrink-0">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
             </div>
         </div>
 
-        {{-- Global & Promo Discount --}}
-        <div class="rounded-2xl bg-white border border-gray-100 p-5 shadow-sm flex items-center justify-between">
+        {{-- 3. Total HPP (Modal Keluar) --}}
+        <div class="rounded-2xl bg-white border border-orange-100 p-5 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Potongan Diskon</p>
-                <p class="mt-2 text-xl font-bold text-red-600">Rp {{ number_format($totalDiscount, 0, ',', '.') }}</p>
+                <p class="text-xs font-semibold text-orange-400 uppercase tracking-wider">Total HPP</p>
+                <p class="mt-2 text-xl font-bold text-orange-600">Rp {{ number_format($totalHpp, 0, ',', '.') }}</p>
+                <p class="mt-1 text-xs text-gray-400">Qty × Harga Beli</p>
             </div>
-            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-600">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-500 shrink-0">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5a2 2 0 10-2 2h2zm-2 4h4M8 16h8m-8-4h8"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
                 </svg>
             </div>
         </div>
+
+        {{-- 4. Laba Kotor = Omset - HPP - Diskon --}}
+        <div class="rounded-2xl bg-white border border-emerald-100 p-5 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-semibold text-emerald-500 uppercase tracking-wider">Laba Kotor</p>
+                <p class="mt-2 text-xl font-bold text-emerald-600">Rp {{ number_format($labaKotor, 0, ',', '.') }}</p>
+                <p class="mt-1 text-xs text-gray-400">Omset − HPP − Diskon</p>
+            </div>
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 shrink-0">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                </svg>
+            </div>
+        </div>
+
+        {{-- 5. Total Diskon --}}
+        <div class="rounded-2xl bg-white border border-gray-100 p-5 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Diskon</p>
+                <p class="mt-2 text-xl font-bold text-red-500">Rp {{ number_format($totalDiscount, 0, ',', '.') }}</p>
+                <p class="mt-1 text-xs text-gray-400">margin terpakai promo</p>
+            </div>
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-500 shrink-0">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                </svg>
+            </div>
+        </div>
+
     </div>
 
     {{-- ApexCharts Chart --}}
