@@ -1,4 +1,4 @@
-# 🏢 Sistem Informasi Manajemen Koperasi Merah Putih (SIKMP)
+# Sistem Informasi Manajemen Koperasi Merah Putih (SIKMP)
 
 [![Laravel 13](https://img.shields.io/badge/Laravel-13.16.1-red.svg)](https://laravel.com)
 [![PHP 8.3](https://img.shields.io/badge/PHP-8.3.30-blue.svg)](https://php.net)
@@ -11,7 +11,7 @@
 
 ---
 
-## 👤 Identitas Pengembang
+## Identitas Pengembang
 
 | Atribut | Keterangan |
 | :--- | :--- |
@@ -21,16 +21,16 @@
 
 ---
 
-## ✨ Fitur-Fitur Lengkap Sistem
+## Fitur-Fitur Lengkap Sistem
 
-### 🔐 Autentikasi, Keamanan & Aksesibilitas Global
+### Autentikasi, Keamanan & Aksesibilitas Global
 - **Multi-Role RBAC (Role-Based Access Control):** Pemisahan hak akses ketat untuk 4 peran (`ADMIN_SISTEM`, `ADMIN_GUDANG`, `KASIR`, `OWNER_PENGAWAS`).
 - **Keamanan Kredensial:** Hashing kata sandi menggunakan salted hash (`PasswordHasher`) yang kompatibel antara Web Laravel dan Mobile POS.
 - **Audit Log Terpadu:** Pencatatan otomatis setiap aktivitas login, logout, perubahan data master, stok, transaksi, dan ekspor laporan.
 - **Command Palette (`Cari Menu`):** Pencarian menu cepat lintas modul langsung dari header dashboard.
 - **Mode Aksesibilitas (`Teks Besar`) & Panduan Pengguna (`Panduan`):** Dukungan perbesaran teks dan modal panduan interaktif di setiap halaman.
 
-### 1️⃣ Admin Sistem (`ADMIN_SISTEM`)
+### 1. Admin Sistem (`ADMIN_SISTEM`)
 - **Beranda Admin:** Ringkasan total pengguna, total anggota, promo aktif, tombol aksi cepat, dan 10 log aktivitas terbaru.
 - **Kelola Akun Staf:** CRUD akun pengguna (Admin, Gudang, Kasir, Owner), reset kata sandi, dan aktivasi/nonaktifkan akun.
 - **Daftar Anggota Koperasi:** CRUD data anggota koperasi, status keanggotaan aktif/nonaktif, serta ekspor daftar anggota ke **Excel** & **PDF**.
@@ -39,7 +39,7 @@
 - **Catatan Aktivitas (Audit Log):** Penelusuran riwayat kerja seluruh staf dengan filter dan ekspor **Excel** & **PDF**.
 - **Cadangan Data (Database):** Ekspor (*backup*) dan impor (*restore*) basis data langsung dari panel admin.
 
-### 2️⃣ Admin Gudang (`ADMIN_GUDANG`)
+### 2. Admin Gudang (`ADMIN_GUDANG`)
 - **Beranda Gudang:** Ringkasan kesehatan stok, produk stok menipis, dan aktivitas inventaris.
 - **Kelola Produk & Barcode:** CRUD master produk lengkap dengan foto produk, kategori, harga beli/jual, stok minimum, lookup barcode, dan ekspor katalog ke **Excel**.
 - **Manajemen Kategori:** Pengelolaan kategori barang (Sembako, Minuman, Snack & Camilan, Perawatan Diri, Alat Tulis, Kebutuhan Rumah).
@@ -47,7 +47,7 @@
 - **Laporan Mutasi Stok:** Analisis pergerakan stok masuk/keluar berbasis grafik interaktif dan ekspor **Excel**.
 - **Akses Bersama Anggota & Promo:** Pengelolaan data anggota dan promo operasional.
 
-### 3️⃣ Kasir (`KASIR`)
+### 3. Kasir (`KASIR`)
 - **Beranda Kasir:** Ringkasan transaksi penjualan harian dan akses cepat ke POS.
 - **Point of Sale (POS) Interaktif:**
   - Pencarian produk instan dan pemindaian barcode.
@@ -60,13 +60,13 @@
 - **Retur Barang:** Pengelolaan pengembalian atau penukaran barang berdasarkan item transaksi penjualan yang tercatat.
 - **Laporan Jualan:** Catatan omzet harian kasir, grafik penjualan, cetak ulang struk **PDF**, dan ekspor laporan **PDF**.
 
-### 4️⃣ Owner / Pengawas (`OWNER_PENGAWAS`)
+### 4. Owner / Pengawas (`OWNER_PENGAWAS`)
 - **Executive Dashboard:** Pemantauan pendapatan hari ini, jumlah transaksi, peringatan stok rendah, grafik tren penjualan 7 hari, Top 5 produk terlaris, serta ekspor ringkasan **PDF** & **Excel**.
 - **Laporan Jualan & Laba:** Analisis omzet, total modal (HPP), margin keuntungan bersih kotor, grafik performa, dan ekspor **PDF** & **Excel**.
 - **Laporan Nilai Stok:** Valuasi total aset inventaris dan pemantauan produk mendekati kedaluwarsa, lengkap dengan ekspor **PDF** & **Excel**.
 - **Barang Laris & Macet (*Inventory Health*):** Analisis perputaran barang (*fast-moving* vs *slow-moving*) untuk pengambilan keputusan pengadaan.
 
-### 🔄 REST API Sinkronisasi Mobile POS (`/api/sync/*`)
+### REST API Sinkronisasi Mobile POS (`/api/sync/*`)
 - **PUSH (`POST`):** `/api/sync/users`, `/members`, `/products`, `/categories`, `/promos`, `/stock-movements`, `/sales`, `/settings`, `/audit-logs`.
 - **PULL (`GET`):** `/api/sync/users`, `/members`, `/products`, `/categories`, `/promos`, `/stock-movements`, `/sales`, `/settings`, `/audit-logs`.
 - **DELETE (`DELETE`):** Penghapusan entitas tersinkronisasi untuk `users`, `members`, `products`, `promos`, dan `categories`.
@@ -74,14 +74,14 @@
 
 ---
 
-## 📸 Galeri Screenshot Aplikasi
+## Galeri Screenshot Aplikasi
 
-### 🔐 Halaman Login
+### Halaman Login
 | Halaman Login Multi-Role |
 | :---: |
 | ![Halaman Login](docs/screenshots/01_login.png) |
 
-### 🛡️ Modul Admin Sistem
+### Modul Admin Sistem
 | Beranda Admin | Kelola Akun Staf |
 | :---: | :---: |
 | ![Beranda Admin](docs/screenshots/02_admin_dashboard.png) | ![Kelola Akun Staf](docs/screenshots/03_admin_users.png) |
@@ -98,7 +98,7 @@
 | :---: |
 | ![Cadangan Data](docs/screenshots/08_admin_database.png) |
 
-### 📦 Modul Admin Gudang
+### Modul Admin Gudang
 | Beranda Gudang | Kelola Produk & Barcode |
 | :---: | :---: |
 | ![Beranda Gudang](docs/screenshots/09_gudang_dashboard.png) | ![Kelola Produk](docs/screenshots/10_gudang_products.png) |
@@ -107,7 +107,7 @@
 | :---: | :---: |
 | ![Stok Masuk](docs/screenshots/11_gudang_stock.png) | ![Laporan Mutasi Stok](docs/screenshots/12_gudang_reports.png) |
 
-### 🛒 Modul Kasir & Point of Sale (POS)
+### Modul Kasir & Point of Sale (POS)
 | Beranda Kasir | Point of Sale (POS) |
 | :---: | :---: |
 | ![Beranda Kasir](docs/screenshots/13_kasir_dashboard.png) | ![Point of Sale](docs/screenshots/14_kasir_pos.png) |
@@ -116,7 +116,7 @@
 | :---: | :---: |
 | ![Retur Barang](docs/screenshots/15_kasir_retur.png) | ![Laporan Kasir](docs/screenshots/16_kasir_reports.png) |
 
-### 📊 Modul Owner / Pengawas
+### Modul Owner / Pengawas
 | Executive Dashboard | Laporan Jualan & Laba |
 | :---: | :---: |
 | ![Executive Dashboard](docs/screenshots/17_owner_dashboard.png) | ![Laporan Jualan & Laba](docs/screenshots/18_owner_sales_report.png) |
@@ -127,7 +127,7 @@
 
 ---
 
-## 📁 Struktur Direktori Proyek
+## Struktur Direktori Proyek
 
 ```text
 SIKMP-SI/
@@ -160,7 +160,7 @@ SIKMP-SI/
 
 ---
 
-## 🚀 Panduan Menjalankan Sistem (Quick Start)
+## Panduan Menjalankan Sistem (Quick Start)
 
 ### Prasyarat Lingkungan
 - **PHP:** 8.3+
@@ -213,7 +213,7 @@ SIKMP-SI/
 
 ---
 
-## 🔑 Akun Demo Default
+## Akun Demo Default
 
 | Peran (`Role`) | Username | Password |
 | :--- | :--- | :--- |
@@ -224,7 +224,7 @@ SIKMP-SI/
 
 ---
 
-## 🧪 Pengujian Otomatis (PHPUnit)
+## Pengujian Otomatis (PHPUnit)
 
 Verifikasi seluruh fitur menggunakan PHPUnit:
 ```bash
@@ -235,7 +235,7 @@ Hasil pengujian terbaru:
 
 ---
 
-## 📚 Indeks Dokumentasi Teknis
+## Indeks Dokumentasi Teknis
 
 | Dokumen | Lokasi | Keterangan |
 | :--- | :--- | :--- |
