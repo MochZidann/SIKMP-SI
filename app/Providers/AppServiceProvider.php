@@ -20,9 +20,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Paksa HTTPS kalau diakses pakai Ngrok
-        if (str_contains(env('APP_URL'), 'ngrok')) {
-            URL::forceScheme('https');
+        // Paksa HTTPS jika request diakses melalui Ngrok atau proxy HTTPS
+        if (! $this->app->runningInConsole()) {
+            $host = request()->server('HTTP_HOST', '');
+            if (
+                request()->server('HTTP_X_FORWARDED_PROTO') === 'https' ||
+                str_contains($host, 'ngrok') ||
+                (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on')
+            ) {
+                URL::forceScheme('https');
+            }
         }
     }
 }

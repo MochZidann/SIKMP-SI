@@ -37,7 +37,7 @@ class MemberController extends Controller
 
     public function create()
     {
-        return view('admin.members.index');
+        return redirect()->route('admin.members.index');
     }
 
     public function store(Request $request)

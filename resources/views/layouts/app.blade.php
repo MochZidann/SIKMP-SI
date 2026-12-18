@@ -9,8 +9,23 @@
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
+    <script>
+        if (localStorage.getItem('sikmp_large_text') === 'true') {
+            document.documentElement.style.fontSize = '18px';
+        }
+    </script>
 </head>
-<body class="bg-gray-50 font-sans text-gray-900 antialiased flex h-screen overflow-hidden" x-data="{ sidebarOpen: true, mobileMenu: false }">
+<body class="bg-gray-50 font-sans text-gray-900 antialiased flex h-screen overflow-hidden"
+      x-data="{
+          sidebarOpen: true,
+          mobileMenu: false,
+          largeText: localStorage.getItem('sikmp_large_text') === 'true',
+          toggleLargeText() {
+              this.largeText = !this.largeText;
+              localStorage.setItem('sikmp_large_text', this.largeText);
+              document.documentElement.style.fontSize = this.largeText ? '18px' : '16px';
+          }
+      }">
 
     {{-- Mobile overlay --}}
     <div x-show="mobileMenu" x-transition:enter="transition-opacity ease-out duration-300" x-transition:enter-start="opacity-0"
@@ -40,26 +55,26 @@
     <aside :class="{
         'translate-x-0': mobileMenu,
         '-translate-x-full': !mobileMenu,
-        'lg:w-64 lg:translate-x-0': sidebarOpen,
+        'lg:w-72 lg:translate-x-0': sidebarOpen,
         'lg:w-0 lg:-translate-x-full lg:opacity-0 lg:overflow-hidden lg:border-r-0': !sidebarOpen
     }"
-           class="fixed inset-y-0 left-0 z-40 w-64 transform transition-all duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col border-r border-gray-200 bg-white flex-shrink-0">
+           class="fixed inset-y-0 left-0 z-40 w-72 transform transition-all duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col border-r border-gray-200 bg-white flex-shrink-0">
         {{-- Logo Header --}}
-        <div class="{{ $roleColors['bg'] }} px-6 py-6 relative flex flex-col items-start border-b border-black/10">
+        <div class="{{ $roleColors['bg'] }} px-5 py-4 relative flex items-center gap-3.5 border-b border-black/10">
             {{-- Tombol Close Mobile --}}
-            <button @click="mobileMenu = false" class="lg:hidden absolute top-4 right-4 text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 focus:outline-none">
+            <button @click="mobileMenu = false" class="lg:hidden absolute top-3 right-3 text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 focus:outline-none">
                 <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>
 
             {{-- Logo --}}
-            <img src="{{ asset('assets/images/sikmp_white.png') }}" class="h-12 w-auto mb-4 drop-shadow-sm" alt="Logo">
+            <img src="{{ asset('assets/images/sikmp_white.png') }}" class="h-11 w-auto shrink-0 drop-shadow-sm" alt="Logo">
 
             {{-- Info User --}}
-            <div class="flex flex-col w-full pr-4">
+            <div class="flex flex-col min-w-0 pr-4">
                 <h3 class="text-base font-bold text-white leading-tight truncate">{{ $authUser['name'] ?? 'User' }}</h3>
-                <span class="text-[11px] text-white/80 uppercase tracking-wider font-semibold mt-1">{{ $roleLabel }}</span>
+                <span class="text-[11px] text-white/90 uppercase tracking-wider font-semibold mt-0.5">{{ $roleLabel }}</span>
             </div>
         </div>
 
@@ -118,7 +133,51 @@
                 </div>
             </div>
 
-            <div class="ml-auto flex items-center gap-3">
+            {{-- Quick Actions & Accessibility Controls (Ramah Orang Awam & Orang Tua) --}}
+            <div class="ml-auto flex items-center gap-2">
+                {{-- Toggle Teks Besar --}}
+                <button type="button"
+                        @click="toggleLargeText()"
+                        :class="largeText ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'"
+                        class="flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition shadow-2xs"
+                        title="Perbesar atau normalkan ukuran tulisan di layar">
+                    <span class="font-bold text-sm leading-none">Aa</span>
+                    <span x-text="largeText ? 'Teks Normal' : 'Teks Besar'"></span>
+                </button>
+
+                {{-- Panduan Singkat --}}
+                <button type="button"
+                        @click="$dispatch('open-user-guide')"
+                        class="flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-800 transition shadow-2xs"
+                        title="Buka panduan langkah demi langkah">
+                    <span class="flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-white text-[10px] font-bold">?</span>
+                    <span>Panduan</span>
+                </button>
+
+                {{-- Cari Menu --}}
+                <button type="button" 
+                        @click="$dispatch('open-command-palette')" 
+                        class="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition shadow-2xs"
+                        title="Cari menu atau halaman dengan cepat">
+                    <svg class="h-4 w-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <span class="hidden sm:inline">Cari Menu</span>
+                </button>
+
+                @if($role === 'KASIR' || $role === 'OWNER_PENGAWAS')
+                <a href="{{ $role === 'KASIR' ? route('kasir.reports.export.pdf', ['date_from' => date('Y-m-d'), 'date_to' => date('Y-m-d')]) : route('owner.sales-report.export.pdf', ['date_from' => date('Y-m-d'), 'date_to' => date('Y-m-d')]) }}"
+                   class="hidden xl:inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 px-3 py-1.5 text-xs font-semibold transition"
+                   title="Unduh laporan penjualan hari ini dalam format PDF">
+                    <svg class="h-4 w-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span>Unduh Laporan</span>
+                </a>
+                @endif
+            </div>
+
+            <div class="flex items-center gap-3">
                 <span class="hidden md:block text-sm font-semibold text-gray-800">{{ $authUser['name'] ?? 'User' }}</span>
                 <span class="hidden sm:inline-flex items-center rounded-full {{ $roleColors['badge'] }} px-3 py-1 text-xs font-medium">{{ $roleLabel }}</span>
                 <div class="h-8 w-8 rounded-full {{ $roleColors['bg'] }} flex items-center justify-center text-white text-sm font-bold">
@@ -151,6 +210,10 @@
             @yield('content')
         </main>
     </div>
+
+    {{-- Global Command Palette, Shortcuts & Layperson Guide --}}
+    @include('partials.command-palette')
+    @include('partials.user-guide-modal')
 
     @stack('scripts')
 </body>

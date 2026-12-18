@@ -216,8 +216,8 @@ class WebDashboardTest extends TestCase
         $response->assertStatus(200);
         $response->assertJsonPath('success', true);
 
-        $todayStr = \Carbon\Carbon::now('Asia/Jakarta')->format('ymd');
-        $expectedTxId = 'TRX-' . $todayStr . '-0001';
+        $todayStr = \Carbon\Carbon::now('Asia/Jakarta')->format('Ymd');
+        $expectedTxId = 'TRX-' . $todayStr . '-W0001';
 
         $response->assertJsonPath('data.transactionId', $expectedTxId);
 

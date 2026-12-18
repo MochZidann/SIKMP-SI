@@ -112,6 +112,9 @@ Route::prefix('gudang')->middleware('role:ADMIN_GUDANG')->name('gudang.')->group
 
 // ── KASIR ────────────────────────────────────────────────────────────────
 Route::prefix('kasir')->middleware('role:KASIR')->name('kasir.')->group(function () {
+    Route::get('/retur', fn() => redirect()->route('kasir.retur-barang.index'))->name('retur');
+    Route::get('retur-barang/sale-items/{sale}', [\App\Http\Controllers\Web\Kasir\ReturBarangController::class, 'getSaleItems'])->name('retur-barang.sale-items');
+    Route::resource('retur-barang', \App\Http\Controllers\Web\Kasir\ReturBarangController::class);
     Route::get('/dashboard', [\App\Http\Controllers\Web\Kasir\DashboardController::class, 'index'])->name('dashboard');
 
     // Point of Sale
@@ -120,6 +123,8 @@ Route::prefix('kasir')->middleware('role:KASIR')->name('kasir.')->group(function
     Route::get('/pos/products', [\App\Http\Controllers\Web\Kasir\PosController::class, 'getProducts'])->name('pos.products');
     Route::post('/pos/validate-promo', [\App\Http\Controllers\Web\Kasir\PosController::class, 'validatePromo'])->name('pos.validate-promo');
     Route::get('/pos/receipt/{sale}', [\App\Http\Controllers\Web\Kasir\PosController::class, 'receipt'])->name('pos.receipt');
+    Route::post('/pos/quick-product', [\App\Http\Controllers\Web\Kasir\PosController::class, 'quickStoreProduct'])->name('pos.quick-product');
+    Route::post('/pos/quick-member', [\App\Http\Controllers\Web\Kasir\PosController::class, 'quickStoreMember'])->name('pos.quick-member');
 
     // Products (view only)
     Route::get('/products', [\App\Http\Controllers\Web\Kasir\ProductController::class, 'index'])->name('products');

@@ -8,7 +8,7 @@
     {{-- Date Header --}}
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h3 class="text-xl font-bold text-gray-900">Selamat Datang, {{ $authUser['name'] ?? 'Owner' }} 👋</h3>
+            <h3 class="text-xl font-bold text-gray-900">Selamat Datang, {{ $authUser['name'] ?? 'Owner' }}</h3>
             <p class="mt-1 text-sm text-gray-500">Ringkasan bisnis Anda — {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</p>
         </div>
         <div class="flex items-center gap-2">

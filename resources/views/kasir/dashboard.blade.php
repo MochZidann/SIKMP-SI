@@ -72,10 +72,10 @@
                 <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm mb-4">
                     <svg class="h-7 w-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg>
                 </div>
-                <h3 class="text-xl font-bold text-white">Buka Kasir</h3>
-                <p class="mt-1 text-sm text-blue-100">Mulai transaksi penjualan baru</p>
-                <div class="mt-4 flex items-center text-sm font-medium text-white/80 group-hover:text-white transition">
-                    Buka POS
+                <h3 class="text-xl font-bold text-white">Kasir / Layani Pembeli</h3>
+                <p class="mt-1 text-sm text-blue-100">Catat belanjaan & cetak struk pembayaran</p>
+                <div class="mt-4 flex items-center text-sm font-semibold text-white group-hover:text-white transition">
+                    Mulai Jualan Sekarang
                     <svg class="ml-2 h-4 w-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
                 </div>
             </div>
@@ -89,9 +89,9 @@
                 <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm mb-4">
                     <svg class="h-7 w-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                 </div>
-                <h3 class="text-xl font-bold text-white">Laporan</h3>
-                <p class="mt-1 text-sm text-emerald-100">Lihat riwayat penjualan Anda</p>
-                <div class="mt-4 flex items-center text-sm font-medium text-white/80 group-hover:text-white transition">
+                <h3 class="text-xl font-bold text-white">Laporan Jualan</h3>
+                <p class="mt-1 text-sm text-emerald-100">Lihat catatan omset & struk harian</p>
+                <div class="mt-4 flex items-center text-sm font-semibold text-white group-hover:text-white transition">
                     Buka Laporan
                     <svg class="ml-2 h-4 w-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
                 </div>
@@ -105,10 +105,10 @@
                 <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm mb-4">
                     <svg class="h-7 w-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                 </div>
-                <h3 class="text-xl font-bold text-white">Katalog Produk</h3>
-                <p class="mt-1 text-sm text-violet-100">Cek stok dan harga produk</p>
-                <div class="mt-4 flex items-center text-sm font-medium text-white/80 group-hover:text-white transition">
-                    Lihat Produk
+                <h3 class="text-xl font-bold text-white">Daftar Barang</h3>
+                <p class="mt-1 text-sm text-violet-100">Cek harga jual & sisa stok barang</p>
+                <div class="mt-4 flex items-center text-sm font-semibold text-white group-hover:text-white transition">
+                    Lihat Daftar Barang
                     <svg class="ml-2 h-4 w-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
                 </div>
             </div>

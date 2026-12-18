@@ -1,0 +1,77 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="sikmp-erd" name="SIKMP Entity Relationship Diagram">
+    <mxGraphModel dx="1800" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="1600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Table users -->
+        <mxCell id="t_users" value="&lt;b&gt;users&lt;/b&gt;&#xa;--&#xa;&lt;u&gt;id&lt;/u&gt;: BIGINT (PK)&#xa;name: VARCHAR(255)&#xa;username: VARCHAR(255) (UK)&#xa;passwordHash: VARCHAR(255)&#xa;salt: VARCHAR(255)&#xa;role: VARCHAR(255) (INDEX)&#xa;isActive: TINYINT(1)&#xa;needsPasswordReset: TINYINT(1)&#xa;createdAtEpochMs: BIGINT&#xa;created_at: TIMESTAMP&#xa;updated_at: TIMESTAMP" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="80" y="80" width="280" height="230" as="geometry" />
+        </mxCell>
+
+        <!-- Table categories -->
+        <mxCell id="t_categories" value="&lt;b&gt;categories&lt;/b&gt;&#xa;--&#xa;&lt;u&gt;id&lt;/u&gt;: BIGINT (PK)&#xa;name: VARCHAR(255) (UK)&#xa;isSynced: TINYINT(1)&#xa;createdAtEpochMs: BIGINT&#xa;created_at: TIMESTAMP&#xa;updated_at: TIMESTAMP" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="460" y="80" width="250" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- Table products -->
+        <mxCell id="t_products" value="&lt;b&gt;products&lt;/b&gt;&#xa;--&#xa;&lt;u&gt;id&lt;/u&gt;: BIGINT (PK)&#xa;barcode: VARCHAR(255)&#xa;name: VARCHAR(255) (INDEX)&#xa;category: VARCHAR(255)&#xa;category_id: BIGINT (FK)&#xa;price: BIGINT&#xa;purchasePrice: BIGINT&#xa;stock: BIGINT&#xa;minimumStock: BIGINT&#xa;expiredDateEpochMs: BIGINT&#xa;imagePath: VARCHAR(255)&#xa;isSynced: TINYINT(1)&#xa;createdAtEpochMs: BIGINT&#xa;created_at: TIMESTAMP&#xa;updated_at: TIMESTAMP" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="460" y="300" width="270" height="290" as="geometry" />
+        </mxCell>
+
+        <!-- Table stock_movements -->
+        <mxCell id="t_stock_movements" value="&lt;b&gt;stock_movements&lt;/b&gt;&#xa;--&#xa;&lt;u&gt;id&lt;/u&gt;: BIGINT (PK)&#xa;productId: INT (Soft FK)&#xa;userId: INT (Soft FK)&#xa;type: VARCHAR(255)&#xa;quantityDelta: INT&#xa;note: TEXT&#xa;isSynced: TINYINT(1)&#xa;createdAtEpochMs: BIGINT&#xa;created_at: TIMESTAMP&#xa;updated_at: TIMESTAMP" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="80" y="380" width="280" height="210" as="geometry" />
+        </mxCell>
+
+        <!-- Table members -->
+        <mxCell id="t_members" value="&lt;b&gt;members&lt;/b&gt;&#xa;--&#xa;&lt;u&gt;id&lt;/u&gt;: BIGINT (PK)&#xa;memberNo: VARCHAR(255) (UK)&#xa;name: VARCHAR(255)&#xa;phone: VARCHAR(255)&#xa;address: TEXT&#xa;isActive: TINYINT(1)&#xa;isSynced: TINYINT(1)&#xa;createdAtEpochMs: BIGINT&#xa;created_at: TIMESTAMP&#xa;updated_at: TIMESTAMP" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="830" y="80" width="260" height="210" as="geometry" />
+        </mxCell>
+
+        <!-- Table promos -->
+        <mxCell id="t_promos" value="&lt;b&gt;promos&lt;/b&gt;&#xa;--&#xa;&lt;u&gt;id&lt;/u&gt;: BIGINT (PK)&#xa;code: VARCHAR(255) (UK)&#xa;name: VARCHAR(255)&#xa;description: TEXT&#xa;discountPercent: DOUBLE&#xa;validUntilEpochMs: BIGINT&#xa;type: VARCHAR(255)&#xa;product_id: BIGINT (FK)&#xa;min_purchase: INT&#xa;isActive: TINYINT(1)&#xa;isSynced: TINYINT(1)&#xa;created_at: TIMESTAMP&#xa;updated_at: TIMESTAMP" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="830" y="340" width="270" height="260" as="geometry" />
+        </mxCell>
+
+        <!-- Table sales -->
+        <mxCell id="t_sales" value="&lt;b&gt;sales&lt;/b&gt;&#xa;--&#xa;&lt;u&gt;id&lt;/u&gt;: BIGINT (PK)&#xa;transactionId: VARCHAR(255) (UK)&#xa;cashierId: INT (Soft FK)&#xa;subtotal: BIGINT&#xa;discount: BIGINT&#xa;tax: BIGINT&#xa;total: BIGINT&#xa;paymentMethod: VARCHAR(255)&#xa;status: VARCHAR(255)&#xa;isSynced: TINYINT(1)&#xa;createdAtEpochMs: BIGINT (INDEX)&#xa;created_at: TIMESTAMP&#xa;updated_at: TIMESTAMP" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="460" y="680" width="290" height="280" as="geometry" />
+        </mxCell>
+
+        <!-- Table sale_items -->
+        <mxCell id="t_sale_items" value="&lt;b&gt;sale_items&lt;/b&gt;&#xa;--&#xa;&lt;u&gt;id&lt;/u&gt;: BIGINT (PK)&#xa;saleId: BIGINT (FK, ON DELETE CASCADE)&#xa;productId: INT (Soft FK)&#xa;productName: VARCHAR(255)&#xa;unitPrice: BIGINT&#xa;quantity: INT&#xa;lineTotal: BIGINT&#xa;created_at: TIMESTAMP&#xa;updated_at: TIMESTAMP" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="840" y="720" width="280" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- Table settings -->
+        <mxCell id="t_settings" value="&lt;b&gt;settings&lt;/b&gt;&#xa;--&#xa;&lt;u&gt;id&lt;/u&gt;: BIGINT (PK)&#xa;koperasiName: VARCHAR(255)&#xa;koperasiAddress: TEXT&#xa;koperasiPhone: VARCHAR(255)&#xa;taxPercent: DOUBLE&#xa;discountPercent: DOUBLE&#xa;shuParameter: DOUBLE&#xa;latitude: DOUBLE&#xa;longitude: DOUBLE&#xa;isSynced: TINYINT(1)&#xa;updatedAtEpochMs: BIGINT&#xa;created_at: TIMESTAMP&#xa;updated_at: TIMESTAMP" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="80" y="680" width="280" height="260" as="geometry" />
+        </mxCell>
+
+        <!-- Table audit_logs -->
+        <mxCell id="t_audit_logs" value="&lt;b&gt;audit_logs&lt;/b&gt;&#xa;--&#xa;&lt;u&gt;id&lt;/u&gt;: BIGINT (PK)&#xa;userId: INT (Soft FK)&#xa;action: VARCHAR(255)&#xa;entity: VARCHAR(255)&#xa;entityId: INT&#xa;detail: TEXT&#xa;isSynced: TINYINT(1)&#xa;createdAtEpochMs: BIGINT (INDEX)&#xa;created_at: TIMESTAMP&#xa;updated_at: TIMESTAMP" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1010" width="280" height="210" as="geometry" />
+        </mxCell>
+
+        <!-- ERD RELATIONS -->
+        <!-- categories 1 - * products -->
+        <mxCell id="rel_cat_prod" edge="1" parent="1" source="t_categories" target="t_products" style="strokeColor=#1e293b;strokeWidth=1.5;endArrow=ERmany;startArrow=ERone;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- products 1 - * promos -->
+        <mxCell id="rel_prod_promo" edge="1" parent="1" source="t_products" target="t_promos" style="strokeColor=#1e293b;strokeWidth=1.5;endArrow=ERmany;startArrow=ERzeroToOne;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- sales 1 - * sale_items (Cascade) -->
+        <mxCell id="rel_sale_items" edge="1" parent="1" source="t_sales" target="t_sale_items" style="strokeColor=#1e293b;strokeWidth=1.8;endArrow=ERmany;startArrow=ERmandOne;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

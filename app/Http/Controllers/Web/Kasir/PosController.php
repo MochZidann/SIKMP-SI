@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Web\Kasir;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\Category;
+use App\Models\Member;
 use App\Models\Product;
 use App\Models\Promo;
 use App\Models\Sale;
@@ -271,6 +273,98 @@ class PosController extends Controller
         return response()->json([
             'sale'     => $sale,
             'settings' => $settings,
+        ]);
+    }
+
+    /**
+     * Quick register a product on the spot from POS.
+     */
+    public function quickStoreProduct(Request $request)
+    {
+        $validated = $request->validate([
+            'name'        => 'required|string|max:255',
+            'price'       => 'required|integer|min:0',
+            'category_id' => 'nullable|integer|exists:categories,id',
+            'stock'       => 'nullable|integer|min:1',
+            'barcode'     => 'nullable|string|max:100|unique:products,barcode',
+        ]);
+
+        $barcode = !empty($validated['barcode']) ? $validated['barcode'] : ('899' . str_pad((string)mt_rand(1000000000, 9999999999), 10, '0', STR_PAD_LEFT));
+        $category = Category::find($validated['category_id'] ?? null) ?? Category::first();
+        $stock = $validated['stock'] ?? 50;
+        $nowMs = (int)(microtime(true) * 1000);
+        $oneYearMs = $nowMs + (365 * 24 * 3600 * 1000);
+        $authUser = session('auth_user');
+
+        $product = Product::create([
+            'barcode'            => $barcode,
+            'name'               => $validated['name'],
+            'category'           => $category ? $category->name : 'Sembako',
+            'category_id'        => $category ? $category->id : 1,
+            'price'              => $validated['price'],
+            'purchasePrice'      => (int)floor($validated['price'] * 0.8),
+            'stock'              => $stock,
+            'minimumStock'       => 5,
+            'expiredDateEpochMs' => $oneYearMs,
+            'isSynced'           => false,
+            'createdAtEpochMs'   => $nowMs,
+        ]);
+
+        StockMovement::create([
+            'productId'        => $product->id,
+            'userId'           => $authUser['id'] ?? 1,
+            'type'             => 'RESTOCK',
+            'quantityDelta'    => $stock,
+            'note'             => 'Input Cepat Kasir POS',
+            'isSynced'         => false,
+            'createdAtEpochMs' => $nowMs,
+        ]);
+
+        if (isset($authUser['id'])) {
+            AuditLog::log($authUser['id'], 'CREATE', 'product', $product->id, "Tambah produk kilat kasir: {$product->name}");
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "Produk \"{$product->name}\" berhasil didaftarkan!",
+            'product' => $product,
+        ]);
+    }
+
+    /**
+     * Quick register a member on the spot from POS.
+     */
+    public function quickStoreMember(Request $request)
+    {
+        $validated = $request->validate([
+            'name'  => 'required|string|max:255',
+            'phone' => 'nullable|string|max:30',
+        ]);
+
+        $last = Member::selectRaw("MAX(CAST(SUBSTRING(memberNo, 5) AS UNSIGNED)) as max_no")->value('max_no');
+        $nextNumber = ($last ?? 0) + 1;
+        $memberNo = 'MBR-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+        $nowMs = (int)(microtime(true) * 1000);
+        $authUser = session('auth_user');
+
+        $member = Member::create([
+            'memberNo'         => $memberNo,
+            'name'             => $validated['name'],
+            'phone'            => $validated['phone'] ?? '-',
+            'address'          => 'Registrasi Kasir POS',
+            'isActive'         => true,
+            'isSynced'         => false,
+            'createdAtEpochMs' => $nowMs,
+        ]);
+
+        if (isset($authUser['id'])) {
+            AuditLog::log($authUser['id'], 'CREATE', 'member', $member->id, "Registrasi member kilat kasir: {$member->name} ({$memberNo})");
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "Anggota \"{$member->name}\" ({$memberNo}) berhasil didaftarkan!",
+            'member'  => $member,
         ]);
     }
 }

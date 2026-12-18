@@ -53,8 +53,7 @@ class ProductController extends Controller
 
     public function create()
     {
-        $categories = Category::orderBy('name')->get();
-        return view('gudang.products.create', compact('categories'));
+        return redirect()->route('gudang.products.index');
     }
 
     public function store(Request $request)

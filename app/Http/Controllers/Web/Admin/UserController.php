@@ -35,6 +35,11 @@ class UserController extends Controller
         return view('admin.users.index', compact('users', 'search', 'role', 'tab', 'resetRequestsCount'));
     }
 
+    public function create()
+    {
+        return redirect()->route('admin.users.index');
+    }
+
     public function store(Request $request)
     {
         $request->validate([

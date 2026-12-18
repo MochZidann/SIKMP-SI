@@ -1,0 +1,90 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="act-04" name="ACT-04: Manajemen Stok &amp; Mutasi Gudang">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1400" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="&lt;b&gt;ACT-04: Manajemen Stok &amp; Mutasi Gudang&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=15;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="300" y="20" width="600" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Initial Node -->
+        <mxCell id="init" value="" style="ellipse;html=1;shape=startState;fillColor=#0f172a;strokeColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="585" y="70" width="30" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step_1" value="Admin Gudang Buka Menu Inventaris" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontColor=#0f172a;fontSize=12;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="480" y="130" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_1" edge="1" parent="1" source="init" target="step_1" style="strokeColor=#1e293b;strokeWidth=1.5;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step_2" value="Pilih Produk &amp; Cek Saldo Stok Terkini" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontColor=#0f172a;fontSize=12;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="480" y="210" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_2" edge="1" parent="1" source="step_1" target="step_2" style="strokeColor=#1e293b;strokeWidth=1.5;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step_3" value="Tipe Operasi: Stock In atau Adjustment?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="520" y="290" width="160" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_3" edge="1" parent="1" source="step_2" target="step_3" style="strokeColor=#1e293b;strokeWidth=1.5;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step_4" value="Stock In: Masukkan Jumlah Barang Masuk dari Supplier" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontColor=#0f172a;fontSize=12;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="480" y="390" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_4" edge="1" parent="1" source="step_3" target="step_4" style="strokeColor=#1e293b;strokeWidth=1.5;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step_5" value="Stock Adjust: Masukkan Selisih Stok Opname &amp; Alasan Wajib" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontColor=#0f172a;fontSize=12;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="480" y="470" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_5" edge="1" parent="1" source="step_4" target="step_5" style="strokeColor=#1e293b;strokeWidth=1.5;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step_6" value="Validasi Stok Akhir Tidak Negatif" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontColor=#0f172a;fontSize=12;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="480" y="550" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_6" edge="1" parent="1" source="step_5" target="step_6" style="strokeColor=#1e293b;strokeWidth=1.5;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step_7" value="Simpan Mutasi (Tipe IN / ADJUSTMENT)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontColor=#0f172a;fontSize=12;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="480" y="630" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_7" edge="1" parent="1" source="step_6" target="step_7" style="strokeColor=#1e293b;strokeWidth=1.5;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step_8" value="Perbarui Angka Stok Produk di Database" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontColor=#0f172a;fontSize=12;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="480" y="710" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_8" edge="1" parent="1" source="step_7" target="step_8" style="strokeColor=#1e293b;strokeWidth=1.5;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step_9" value="Catat Jejak Perubahan ke Audit Log" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontColor=#0f172a;fontSize=12;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="480" y="790" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_9" edge="1" parent="1" source="step_8" target="step_9" style="strokeColor=#1e293b;strokeWidth=1.5;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="final" value="" style="ellipse;html=1;shape=endState;fillColor=#0f172a;strokeColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="585" y="870" width="30" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_final" edge="1" parent="1" source="step_9" target="final" style="strokeColor=#1e293b;strokeWidth=1.5;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

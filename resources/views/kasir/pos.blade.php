@@ -15,8 +15,8 @@
                     <input type="text" x-model="searchQuery" x-ref="searchInput"
                            @input.debounce.200ms="filterProducts()"
                            @keydown.enter="addFirstFilteredProduct()"
-                           placeholder="Cari produk atau scan barcode..."
-                           class="w-full rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-16 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition shadow-sm">
+                           placeholder="Ketik nama barang atau scan barcode di sini..."
+                           class="w-full rounded-xl border border-gray-200 bg-white py-3.5 pl-10 pr-16 text-base focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition shadow-sm">
                     
                     {{-- Clear button --}}
                     <div x-show="searchQuery" @click="searchQuery = ''; filterProducts()" class="absolute right-10 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 hover:text-gray-600">
@@ -28,6 +28,37 @@
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                     </button>
                 </div>
+            </div>
+
+            {{-- Quick Actions Toolbar (Ramah Orang Awam & Orang Tua) --}}
+            <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                <div class="flex items-center flex-wrap gap-2">
+                    <button type="button" @click="openQuickProductModal()" 
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition shadow-xs"
+                            title="Klik jika ada barang baru yang belum ada di daftar (Pintasan: Alt+C)">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        <span>Tambah Barang Baru</span>
+                    </button>
+
+                    <button type="button" @click="openQuickMemberModal()" 
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 transition shadow-xs"
+                            title="Daftarkan pembeli jadi anggota koperasi (Pintasan: Alt+M)">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                        <span>Daftar Anggota Baru</span>
+                    </button>
+
+                    <button type="button" @click="openNewWindow()" 
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition shadow-xs"
+                            title="Buka halaman kasir di layar terpisah (Pintasan: Alt+N)">
+                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        <span>Buka Layar Baru</span>
+                    </button>
+                </div>
+
+                {{-- Petunjuk singkat --}}
+                <p class="hidden xl:block text-xs text-gray-500">
+                    Klik gambar barang untuk memasukkan ke keranjang belanja
+                </p>
             </div>
 
             {{-- Category Tabs --}}
@@ -62,16 +93,78 @@
                     <template x-for="product in filteredProducts" :key="product.id">
                         <button @click="addToCart(product)"
                                 class="group relative flex flex-col rounded-2xl bg-white border border-gray-100 p-4 shadow-sm hover:shadow-md hover:border-blue-200 transition-all text-left cursor-pointer">
-                            {{-- Image / Placeholder --}}
-                            <div class="relative w-full aspect-square rounded-xl bg-gray-100 mb-3 overflow-hidden flex items-center justify-center">
-                                <template x-if="product.imagePath && !product.imagePath.startsWith('/data/')">
-                                    <img :src="product.imagePath && product.imagePath.startsWith('http') ? product.imagePath : '/storage/' + product.imagePath" :alt="product.name" class="w-full h-full object-cover">
+                            {{-- Image / Placeholder with Elegant Fallback Category Icons --}}
+                            <div class="relative w-full aspect-square rounded-xl bg-gray-50 mb-3 overflow-hidden flex items-center justify-center border border-gray-100">
+                                <template x-if="product.imagePath && !product.imagePath.startsWith('/data/') && !product.imgFailed">
+                                    <img :src="product.imagePath && product.imagePath.startsWith('http') ? product.imagePath : '/storage/' + product.imagePath" 
+                                         :alt="product.name" 
+                                         x-on:error="product.imgFailed = true"
+                                         class="w-full h-full object-cover">
                                 </template>
-                                <template x-if="!product.imagePath || product.imagePath.startsWith('/data/')">
-                                    <svg class="h-10 w-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                                </template>
+                                
+                                {{-- Elegant Category Icon Fallback (shown when no image or image failed to load) --}}
+                                <div x-show="!product.imagePath || product.imagePath.startsWith('/data/') || product.imgFailed" 
+                                     class="w-full h-full flex flex-col items-center justify-center p-2.5 text-center bg-gradient-to-b from-gray-50 to-gray-100/60">
+                                    {{-- Category Label Pill with Dot --}}
+                                    <div class="mb-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border"
+                                         :class="{
+                                            'bg-orange-50 text-orange-700 border-orange-200': product.category === 'Sembako',
+                                            'bg-amber-50 text-amber-700 border-amber-200': product.category === 'Makanan',
+                                            'bg-blue-50 text-blue-700 border-blue-200': product.category === 'Minuman',
+                                            'bg-purple-50 text-purple-700 border-purple-200': product.category === 'Perawatan Diri',
+                                            'bg-teal-50 text-teal-700 border-teal-200': product.category === 'Kebutuhan Rumah',
+                                            'bg-indigo-50 text-indigo-700 border-indigo-200': product.category === 'Alat Tulis',
+                                            'bg-gray-100 text-gray-700 border-gray-200': !['Sembako','Makanan','Minuman','Perawatan Diri','Kebutuhan Rumah','Alat Tulis'].includes(product.category)
+                                         }">
+                                        <span class="w-1.5 h-1.5 rounded-full"
+                                              :class="{
+                                                'bg-orange-500': product.category === 'Sembako',
+                                                'bg-amber-500': product.category === 'Makanan',
+                                                'bg-blue-500': product.category === 'Minuman',
+                                                'bg-purple-500': product.category === 'Perawatan Diri',
+                                                'bg-teal-500': product.category === 'Kebutuhan Rumah',
+                                                'bg-indigo-500': product.category === 'Alat Tulis',
+                                                'bg-gray-500': !['Sembako','Makanan','Minuman','Perawatan Diri','Kebutuhan Rumah','Alat Tulis'].includes(product.category)
+                                              }"></span>
+                                        <span x-text="product.category || 'Umum'"></span>
+                                    </div>
+                                    
+                                    {{-- Category Icon Box --}}
+                                    <div class="w-11 h-11 rounded-xl flex items-center justify-center border shadow-2xs"
+                                         :class="{
+                                            'border-orange-300 text-orange-600 bg-orange-50/60': product.category === 'Sembako',
+                                            'border-amber-300 text-amber-600 bg-amber-50/60': product.category === 'Makanan',
+                                            'border-blue-300 text-blue-600 bg-blue-50/60': product.category === 'Minuman',
+                                            'border-purple-300 text-purple-600 bg-purple-50/60': product.category === 'Perawatan Diri',
+                                            'border-teal-300 text-teal-600 bg-teal-50/60': product.category === 'Kebutuhan Rumah',
+                                            'border-indigo-300 text-indigo-600 bg-indigo-50/60': product.category === 'Alat Tulis',
+                                            'border-gray-300 text-gray-600 bg-gray-50': !['Sembako','Makanan','Minuman','Perawatan Diri','Kebutuhan Rumah','Alat Tulis'].includes(product.category)
+                                         }">
+                                        <template x-if="product.category === 'Sembako'">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                                        </template>
+                                        <template x-if="product.category === 'Minuman'">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg>
+                                        </template>
+                                        <template x-if="product.category === 'Makanan'">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                                        </template>
+                                        <template x-if="product.category === 'Alat Tulis'">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                        </template>
+                                        <template x-if="product.category === 'Perawatan Diri'">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                                        </template>
+                                        <template x-if="product.category === 'Kebutuhan Rumah'">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                                        </template>
+                                        <template x-if="!['Sembako','Makanan','Minuman','Perawatan Diri','Kebutuhan Rumah','Alat Tulis'].includes(product.category)">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                                        </template>
+                                    </div>
+                                </div>
                                 {{-- Stock Badge --}}
-                                <span class="absolute top-2 right-2 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                                <span class="absolute top-2 right-2 rounded-full px-2 py-0.5 text-[10px] font-bold shadow-2xs z-10"
                                       :class="product.stock <= 5 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'"
                                       x-text="'Stok: ' + product.stock"></span>
                             </div>
@@ -418,6 +511,164 @@
         </div>
     </div>
 
+    {{-- ═══════════ QUICK PRODUCT MODAL (Alt + C) ═══════════ --}}
+    <div x-show="showQuickProductModal" 
+         x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" 
+         @click.self="showQuickProductModal = false" style="display:none;">
+        <div class="relative w-full max-w-lg rounded-2xl bg-white shadow-2xl overflow-hidden" 
+             @keydown.escape.window="showQuickProductModal = false">
+            
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-amber-50 to-orange-50">
+                <div class="flex items-center gap-2.5">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-gray-900">Tambah Produk Kilat</h3>
+                        <p class="text-xs text-gray-500">Daftarkan produk baru langsung ke keranjang <kbd class="px-1 py-0.5 rounded bg-gray-200 font-mono text-[10px]">Alt+C</kbd></p>
+                    </div>
+                </div>
+                <button @click="showQuickProductModal = false" class="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form @submit.prevent="submitQuickProduct()" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Produk <span class="text-red-500">*</span></label>
+                    <input type="text" x-model="quickProductForm.name" x-ref="quickProductNameInput" required
+                           placeholder="Contoh: Roti Tawar Gandum Sari Roti"
+                           class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Harga Jual (Rp) <span class="text-red-500">*</span></label>
+                        <input type="number" x-model.number="quickProductForm.price" required min="100" step="100"
+                               placeholder="Contoh: 15000"
+                               class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Stok Awal</label>
+                        <input type="number" x-model.number="quickProductForm.stock" min="1"
+                               placeholder="Default: 10"
+                               class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Kategori</label>
+                        <select x-model="quickProductForm.category"
+                                class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20">
+                            <option value="Sembako">Sembako</option>
+                            <option value="Minuman">Minuman</option>
+                            <option value="Makanan">Makanan</option>
+                            <option value="Perawatan Diri">Perawatan Diri</option>
+                            <option value="Kebutuhan Rumah">Kebutuhan Rumah</option>
+                            <option value="Alat Tulis">Alat Tulis</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Barcode (Opsional)</label>
+                        <input type="text" x-model="quickProductForm.barcode"
+                               placeholder="Kosongkan jika auto-generate"
+                               class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-mono focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-2">
+                    <span class="text-xs text-gray-500 flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                        Otomatis masuk keranjang
+                    </span>
+                    <div class="flex gap-2">
+                        <button type="button" @click="showQuickProductModal = false" class="px-4 py-2 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50">
+                            Batal
+                        </button>
+                        <button type="submit" :disabled="quickProductSubmitting"
+                                class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm shadow-md transition disabled:opacity-50">
+                            <span x-show="!quickProductSubmitting">+ Simpan & Jual</span>
+                            <span x-show="quickProductSubmitting">Menyimpan...</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- ═══════════ QUICK MEMBER MODAL (Alt + M) ═══════════ --}}
+    <div x-show="showQuickMemberModal" 
+         x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" 
+         @click.self="showQuickMemberModal = false" style="display:none;">
+        <div class="relative w-full max-w-md rounded-2xl bg-white shadow-2xl overflow-hidden" 
+             @keydown.escape.window="showQuickMemberModal = false">
+            
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-emerald-50 to-teal-50">
+                <div class="flex items-center gap-2.5">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-gray-900">Daftar Member Kilat</h3>
+                        <p class="text-xs text-gray-500">Registrasi pelanggan di tempat <kbd class="px-1 py-0.5 rounded bg-gray-200 font-mono text-[10px]">Alt+M</kbd></p>
+                    </div>
+                </div>
+                <button @click="showQuickMemberModal = false" class="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form @submit.prevent="submitQuickMember()" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Lengkap Member <span class="text-red-500">*</span></label>
+                    <input type="text" x-model="quickMemberForm.name" x-ref="quickMemberNameInput" required
+                           placeholder="Contoh: Budi Santoso"
+                           class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Nomor Telepon / WhatsApp</label>
+                    <input type="text" x-model="quickMemberForm.phone"
+                           placeholder="Contoh: 081234567890"
+                           class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                </div>
+
+                <div class="p-3 bg-emerald-50/70 border border-emerald-100 rounded-xl text-xs text-emerald-800 flex items-start gap-2">
+                    <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>Nomor anggota (MBR-XXXX) akan di-generate otomatis dan dapat langsung digunakan untuk promo koperasi.</span>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" @click="showQuickMemberModal = false" class="px-4 py-2 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50">
+                        Batal
+                    </button>
+                    <button type="submit" :disabled="quickMemberSubmitting"
+                            class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition disabled:opacity-50">
+                        <span x-show="!quickMemberSubmitting">Daftarkan Sekarang</span>
+                        <span x-show="quickMemberSubmitting">Mendaftarkan...</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Toast Notification --}}
+    <div x-show="toast.show" 
+         x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 transform translate-y-4" x-transition:enter-end="opacity-100 transform translate-y-0"
+         x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 transform translate-y-0" x-transition:leave-end="opacity-0 transform translate-y-4"
+         class="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl text-sm font-medium border"
+         :class="toast.type === 'error' ? 'bg-red-600 text-white border-red-700' : (toast.type === 'success' ? 'bg-emerald-700 text-white border-emerald-800' : 'bg-gray-900 text-white border-gray-800')"
+         style="display: none;">
+        <span class="text-base" x-text="toast.type === 'success' ? '✓' : (toast.type === 'error' ? '✕' : 'ℹ')"></span>
+        <span x-text="toast.message"></span>
+    </div>
+
     <style>
     @keyframes laser {
         0%, 100% { top: 10%; }
@@ -464,6 +715,29 @@ function posApp() {
         scannerStatus: '',
         scannerStatusType: '',
         posHtml5QrCode: null,
+
+        // Quick Actions & Modals State
+        showQuickProductModal: false,
+        quickProductSubmitting: false,
+        quickProductForm: {
+            name: '',
+            price: '',
+            stock: 10,
+            category: 'Sembako',
+            barcode: '',
+        },
+        showQuickMemberModal: false,
+        quickMemberSubmitting: false,
+        quickMemberForm: {
+            name: '',
+            phone: '',
+        },
+        toast: {
+            show: false,
+            message: '',
+            type: 'info',
+            timeout: null,
+        },
 
         // Barcode scanner detection
         barcodeBuffer: '',
@@ -514,6 +788,7 @@ function posApp() {
             await this.loadProducts();
             await this.loadSettings();
             this.setupBarcodeListener();
+            this.setupGlobalShortcuts();
         },
 
         async loadProducts() {
@@ -709,8 +984,8 @@ function posApp() {
         setupBarcodeListener() {
             let barcodeTimeout;
             document.addEventListener('keydown', (e) => {
-                // Ignore modifier keys
-                if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') {
+                // Ignore modifier keys and shortcuts
+                if (e.altKey || e.ctrlKey || e.metaKey || e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') {
                     return;
                 }
 
@@ -886,7 +1161,7 @@ function posApp() {
                 container.innerHTML = "";
                 
                 const total = this.grandTotal;
-                const staticQris = "00020101021126610014COM.GO-JEK.WWW01189360091431361421570210G1361421570303UMI51440014ID.CO.QRIS.WWW0215ID10254543211970303UMI5204899953033605802ID5924cacaz store, digital hub6006Kediri61056417262070703A0163042ECE";
+                const staticQris = "00020101021126610014COM.GO-JEK.WWW01189360091439087281570210G9087281570303UMI51440014ID.CO.QRIS.WWW0215ID10265632377950303UMI5204899953033605802ID5925MOCHAMMAD ZIDAN AKBAR MAU6006KEDIRI61056411162070703A016304573F";
                 const dynamicQris = this.buildDynamicQris(staticQris, total);
                 
                 new QRCode(container, {
@@ -986,6 +1261,160 @@ function posApp() {
             this.searchQuery = '';
             this.activeCategory = 'all';
             this.loadProducts();
+        },
+
+        // Quick Actions & Instant Functionality
+        openQuickProductModal() {
+            this.quickProductForm = {
+                name: '',
+                price: '',
+                stock: 10,
+                category: 'Sembako',
+                barcode: '',
+            };
+            this.showQuickProductModal = true;
+            this.$nextTick(() => {
+                this.$refs.quickProductNameInput?.focus();
+            });
+        },
+
+        async submitQuickProduct() {
+            if (!this.quickProductForm.name || !this.quickProductForm.price) return;
+            this.quickProductSubmitting = true;
+
+            try {
+                const res = await fetch('{{ route("kasir.pos.quick-product") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify(this.quickProductForm),
+                });
+                const data = await res.json();
+
+                if (data.success && data.product) {
+                    const newProd = data.product;
+                    this.allProducts.unshift(newProd);
+                    this.filterProducts();
+                    this.addToCart(newProd);
+                    this.playBeep();
+                    this.showQuickProductModal = false;
+                    this.showToast(data.message || 'Produk berhasil didaftarkan & masuk keranjang!', 'success');
+                } else {
+                    alert(data.message || 'Gagal menambahkan produk.');
+                }
+            } catch (err) {
+                alert('Terjadi kesalahan koneksi saat menyimpan produk.');
+            } finally {
+                this.quickProductSubmitting = false;
+            }
+        },
+
+        openQuickMemberModal() {
+            this.quickMemberForm = {
+                name: '',
+                phone: '',
+            };
+            this.showQuickMemberModal = true;
+            this.$nextTick(() => {
+                this.$refs.quickMemberNameInput?.focus();
+            });
+        },
+
+        async submitQuickMember() {
+            if (!this.quickMemberForm.name) return;
+            this.quickMemberSubmitting = true;
+
+            try {
+                const res = await fetch('{{ route("kasir.pos.quick-member") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify(this.quickMemberForm),
+                });
+                const data = await res.json();
+
+                if (data.success && data.member) {
+                    this.showQuickMemberModal = false;
+                    this.showToast(`Member terdaftar: ${data.member.name} (${data.member.memberNo})`, 'success');
+                } else {
+                    alert(data.message || 'Gagal mendaftarkan member.');
+                }
+            } catch (err) {
+                alert('Terjadi kesalahan koneksi saat mendaftarkan member.');
+            } finally {
+                this.quickMemberSubmitting = false;
+            }
+        },
+
+        openNewWindow() {
+            window.open('{{ route("kasir.pos") }}', 'POS_WINDOW_' + Date.now(), 'width=1280,height=850,menubar=no,toolbar=no,location=no,status=no');
+        },
+
+        showToast(message, type = 'info') {
+            if (this.toast.timeout) clearTimeout(this.toast.timeout);
+            this.toast.message = message;
+            this.toast.type = type;
+            this.toast.show = true;
+            this.toast.timeout = setTimeout(() => {
+                this.toast.show = false;
+            }, 3500);
+        },
+
+        setupGlobalShortcuts() {
+            window.addEventListener('keydown', (e) => {
+                // Alt + C -> Quick Product Modal
+                if (e.altKey && (e.key === 'c' || e.key === 'C')) {
+                    e.preventDefault();
+                    this.openQuickProductModal();
+                    return;
+                }
+                // Alt + M -> Quick Member Modal
+                if (e.altKey && (e.key === 'm' || e.key === 'M')) {
+                    e.preventDefault();
+                    this.openQuickMemberModal();
+                    return;
+                }
+                // Alt + N -> New Window POS
+                if (e.altKey && (e.key === 'n' || e.key === 'N')) {
+                    e.preventDefault();
+                    this.openNewWindow();
+                    return;
+                }
+                // Alt + R -> Instant PDF Report Today
+                if (e.altKey && (e.key === 'r' || e.key === 'R')) {
+                    e.preventDefault();
+                    window.open('{{ route("kasir.reports.export.pdf") }}?period=today', '_blank');
+                    return;
+                }
+
+                // Functional keys (F2 Search, F4 Checkout, F8 Clear Cart)
+                if (e.key === 'F2') {
+                    e.preventDefault();
+                    this.$refs.searchInput?.focus();
+                    this.$refs.searchInput?.select();
+                    return;
+                }
+                if (e.key === 'F4') {
+                    e.preventDefault();
+                    if (this.cart.length > 0 && !this.showPaymentModal) {
+                        this.openPaymentModal();
+                    }
+                    return;
+                }
+                if (e.key === 'F8') {
+                    e.preventDefault();
+                    if (this.cart.length > 0 && confirm('Kosongkan semua item di keranjang belanja?')) {
+                        this.clearCart();
+                    }
+                    return;
+                }
+            });
         },
 
         // Formatting

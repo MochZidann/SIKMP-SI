@@ -1,0 +1,97 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="sikmp-class" name="SIKMP Class Diagram">
+    <mxGraphModel dx="1800" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="1600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- User Class -->
+        <mxCell id="c_user" value="&lt;b&gt;User&lt;/b&gt;&#xa;--&#xa;+ id: BigInt {PK}&#xa;+ name: String&#xa;+ username: String {UK}&#xa;+ passwordHash: String&#xa;+ salt: String&#xa;+ role: EnumRole&#xa;+ isActive: Boolean&#xa;+ needsPasswordReset: Boolean&#xa;+ createdAtEpochMs: BigInt&#xa;--&#xa;+ verifyPassword(password: String): Boolean&#xa;+ hasRole(role: String): Boolean&#xa;+ toggleActive(): Void" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="80" y="80" width="280" height="230" as="geometry" />
+        </mxCell>
+
+        <!-- Category Class -->
+        <mxCell id="c_category" value="&lt;b&gt;Category&lt;/b&gt;&#xa;--&#xa;+ id: BigInt {PK}&#xa;+ name: String {UK}&#xa;+ isSynced: Boolean&#xa;+ createdAtEpochMs: BigInt&#xa;--&#xa;+ products(): HasMany&lt;Product&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="450" y="80" width="240" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- Product Class -->
+        <mxCell id="c_product" value="&lt;b&gt;Product&lt;/b&gt;&#xa;--&#xa;+ id: BigInt {PK}&#xa;+ barcode: String {Index}&#xa;+ name: String {Index}&#xa;+ category: String&#xa;+ category_id: BigInt {FK}&#xa;+ price: BigInt&#xa;+ purchasePrice: BigInt&#xa;+ stock: BigInt&#xa;+ minimumStock: BigInt&#xa;+ expiredDateEpochMs: BigInt&#xa;+ imagePath: String&#xa;+ isSynced: Boolean&#xa;+ createdAtEpochMs: BigInt&#xa;--&#xa;+ isLowStock(): Boolean&#xa;+ isExpired(): Boolean&#xa;+ adjustStock(delta: Int): Void" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="450" y="310" width="260" height="290" as="geometry" />
+        </mxCell>
+
+        <!-- StockMovement Class -->
+        <mxCell id="c_stock_movement" value="&lt;b&gt;StockMovement&lt;/b&gt;&#xa;--&#xa;+ id: BigInt {PK}&#xa;+ productId: Int {FK}&#xa;+ userId: Int {FK}&#xa;+ type: EnumMovementType&#xa;+ quantityDelta: Int&#xa;+ note: Text&#xa;+ isSynced: Boolean&#xa;+ createdAtEpochMs: BigInt&#xa;--&#xa;+ product(): BelongsTo&lt;Product&gt;&#xa;+ user(): BelongsTo&lt;User&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="80" y="380" width="280" height="210" as="geometry" />
+        </mxCell>
+
+        <!-- Member Class -->
+        <mxCell id="c_member" value="&lt;b&gt;Member&lt;/b&gt;&#xa;--&#xa;+ id: BigInt {PK}&#xa;+ memberNo: String {UK}&#xa;+ name: String&#xa;+ phone: String&#xa;+ address: Text&#xa;+ isActive: Boolean&#xa;+ isSynced: Boolean&#xa;+ createdAtEpochMs: BigInt&#xa;--&#xa;+ toggleActive(): Void" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="820" y="80" width="250" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- Promo Class -->
+        <mxCell id="c_promo" value="&lt;b&gt;Promo&lt;/b&gt;&#xa;--&#xa;+ id: BigInt {PK}&#xa;+ code: String {UK}&#xa;+ name: String&#xa;+ description: Text&#xa;+ discountPercent: Double&#xa;+ validUntilEpochMs: BigInt&#xa;+ type: EnumPromoType&#xa;+ product_id: BigInt {FK}&#xa;+ min_purchase: Int&#xa;+ isActive: Boolean&#xa;+ isSynced: Boolean&#xa;--&#xa;+ isValidNow(): Boolean&#xa;+ calculateDiscount(amount: BigInt): BigInt" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="820" y="350" width="270" height="260" as="geometry" />
+        </mxCell>
+
+        <!-- Sale Class -->
+        <mxCell id="c_sale" value="&lt;b&gt;Sale&lt;/b&gt;&#xa;--&#xa;+ id: BigInt {PK}&#xa;+ transactionId: String {UK}&#xa;+ cashierId: Int {FK}&#xa;+ subtotal: BigInt&#xa;+ discount: BigInt&#xa;+ tax: BigInt&#xa;+ total: BigInt&#xa;+ paymentMethod: EnumPaymentMethod&#xa;+ status: EnumSaleStatus&#xa;+ isSynced: Boolean&#xa;+ createdAtEpochMs: BigInt&#xa;--&#xa;+ items(): HasMany&lt;SaleItem&gt;&#xa;+ calculateTotal(): BigInt&#xa;+ markSynced(): Void" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="450" y="690" width="280" height="280" as="geometry" />
+        </mxCell>
+
+        <!-- SaleItem Class -->
+        <mxCell id="c_sale_item" value="&lt;b&gt;SaleItem&lt;/b&gt;&#xa;--&#xa;+ id: BigInt {PK}&#xa;+ saleId: BigInt {FK}&#xa;+ productId: Int {FK}&#xa;+ productName: String&#xa;+ unitPrice: BigInt&#xa;+ quantity: Int&#xa;+ lineTotal: BigInt&#xa;--&#xa;+ sale(): BelongsTo&lt;Sale&gt;&#xa;+ product(): BelongsTo&lt;Product&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="820" y="730" width="260" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- Setting Class -->
+        <mxCell id="c_setting" value="&lt;b&gt;Setting&lt;/b&gt;&#xa;--&#xa;+ id: BigInt {PK}&#xa;+ koperasiName: String&#xa;+ koperasiAddress: Text&#xa;+ koperasiPhone: String&#xa;+ taxPercent: Double&#xa;+ discountPercent: Double&#xa;+ shuParameter: Double&#xa;+ latitude: Double&#xa;+ longitude: Double&#xa;+ isSynced: Boolean&#xa;+ updatedAtEpochMs: BigInt&#xa;--&#xa;+ getEffectiveDiscount(): Double&#xa;+ getEffectiveTax(): Double" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="80" y="690" width="280" height="260" as="geometry" />
+        </mxCell>
+
+        <!-- AuditLog Class -->
+        <mxCell id="c_audit_log" value="&lt;b&gt;AuditLog&lt;/b&gt;&#xa;--&#xa;+ id: BigInt {PK}&#xa;+ userId: Int {FK}&#xa;+ action: String&#xa;+ entity: String&#xa;+ entityId: Int&#xa;+ detail: Text&#xa;+ isSynced: Boolean&#xa;+ createdAtEpochMs: BigInt&#xa;--&#xa;+ user(): BelongsTo&lt;User&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8fafc;strokeColor=#1e293b;strokeWidth=1.5;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1030" width="280" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- RELATIONSHIPS -->
+        <!-- Category 1 - * Product -->
+        <mxCell id="e_cat_prod" edge="1" parent="1" source="c_category" target="c_product" style="strokeColor=#1e293b;strokeWidth=1.5;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Product 1 - * StockMovement -->
+        <mxCell id="e_prod_stock" edge="1" parent="1" source="c_product" target="c_stock_movement" style="strokeColor=#1e293b;strokeWidth=1.5;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- User 1 - * StockMovement -->
+        <mxCell id="e_user_stock" edge="1" parent="1" source="c_user" target="c_stock_movement" style="strokeColor=#1e293b;strokeWidth=1.5;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Product 1 - * Promo -->
+        <mxCell id="e_prod_promo" edge="1" parent="1" source="c_product" target="c_promo" style="strokeColor=#1e293b;strokeWidth=1.2;dashed=1;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Sale 1 - * SaleItem (Composition) -->
+        <mxCell id="e_sale_item" edge="1" parent="1" source="c_sale" target="c_sale_item" style="strokeColor=#1e293b;strokeWidth=1.5;startArrow=diamond;startFill=1;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- User 1 - * Sale (Cashier) -->
+        <mxCell id="e_user_sale" edge="1" parent="1" source="c_user" target="c_sale" style="strokeColor=#1e293b;strokeWidth=1.2;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- User 1 - * AuditLog -->
+        <mxCell id="e_user_audit" edge="1" parent="1" source="c_user" target="c_audit_log" style="strokeColor=#1e293b;strokeWidth=1.2;endArrow=open;endSize=8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
